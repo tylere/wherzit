@@ -52,7 +52,9 @@ datasets straight from a static web page."
 - Static output only.
 - Open-source libraries only. **New dependencies require the user's
   confirmation.** Approved set: `maplibre-gl` 6.x, `pmtiles`, `hyparquet`,
-  `@mapbox/vector-tile` (pulls in `pbf`), and dev tools `vite`, `vitest`.
+  `@mapbox/vector-tile`, `pbf` (direct dep so pnpm allows importing it),
+  `fzstd` (FieldMaps parquet columns are ZSTD-compressed; hyparquet alone
+  reads only snappy/uncompressed), and dev tools `vite`, `vitest`.
   Anything else must be asked about first.
 - Project tooling: pnpm with a committed lockfile; Node version pinned via
   `.nvmrc` (managed by fnm on the user's machine).
