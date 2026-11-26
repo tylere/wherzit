@@ -54,7 +54,8 @@ datasets straight from a static web page."
   confirmation.** Approved set: `maplibre-gl` 6.x, `pmtiles`, `hyparquet`,
   `@mapbox/vector-tile`, `pbf` (direct dep so pnpm allows importing it),
   `fzstd` (FieldMaps parquet columns are ZSTD-compressed; hyparquet alone
-  reads only snappy/uncompressed), and dev tools `vite`, `vitest`.
+  reads only snappy/uncompressed), and dev tools `vite`, `vitest`,
+  `typescript` (user chose TypeScript, 2026-11-26).
   Anything else must be asked about first.
 - Project tooling: pnpm with a committed lockfile; Node version pinned via
   `.nvmrc` (managed by fnm on the user's machine).
