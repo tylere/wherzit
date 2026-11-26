@@ -23,6 +23,16 @@ test('rangeFetch sends Range and logs bytes + file size', async () => {
   expect(log.entries()[0]!.ms).toBeGreaterThanOrEqual(0)
 })
 
+test('rangeFetch rejects a 200 (server ignored Range), cancels the body and logs nothing', async () => {
+  const log = createFetchLog()
+  let cancelled = false
+  const body = new ReadableStream({ cancel() { cancelled = true } })
+  const fetchImpl = (async () => new Response(body, { status: 200 })) as typeof fetch
+  await expect(rangeFetch('https://example.com/x.parquet', 0, 10, { log, purpose: 'p', fetchImpl })).rejects.toThrow(/200/)
+  expect(log.entries()).toEqual([])
+  expect(cancelled).toBe(true)
+})
+
 test('rangeFetch throws on 500 and logs nothing as success', async () => {
   const log = createFetchLog()
   const fetchImpl = (async () => new Response('boom', { status: 500 })) as typeof fetch
