@@ -35,12 +35,11 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
   z-index: 5; font-size: 18px; padding: 14px 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
 .wz-guess[hidden] { display: none; }
 
-/* below the top-center HUD */
-.wz-toast { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 20; background: rgba(20, 20, 20, 0.92);
-  color: #fff; padding: 10px 16px; border-radius: 6px; max-width: calc(100vw - 32px); box-sizing: border-box;
+/* mid-screen */
+.wz-toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; background: rgba(20, 20, 20, 0.92);
+  color: #fff; font-size: 17px; padding: 12px 20px; border-radius: 6px; max-width: calc(100vw - 32px); box-sizing: border-box;
   opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .wz-toast.show { opacity: 1; }
-.wz-toast.wz-toast-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); font-size: 17px; padding: 12px 20px; }
 
 .wz-skip-icon, .wz-menu-btn { display: none; }
 
@@ -88,7 +87,6 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
   .wz-skip-text { display: none; }
   .wz-skip-icon, .wz-menu-btn { display: inline; }
   .wz-hood { position: static; }
-  .wz-toast { top: auto; bottom: calc(60px + 56px + 12px + env(safe-area-inset-bottom)); }
   .wz-results { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(8px + env(safe-area-inset-bottom)); }
 }
 

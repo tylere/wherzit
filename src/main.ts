@@ -53,8 +53,8 @@ let checking = false
 let pinMarker: maplibregl.Marker | null = null
 let timer: ReturnType<typeof setInterval> | undefined
 
-// Wrong-guess feedback: mid-screen for 10 s, fading over the last second (matches flashWrong).
-const WRONG_TOAST = { ms: 10_000, center: true, fadeMs: 1_000 }
+// Wrong-guess feedback: 10 s, fading over the last second (matches flashWrong).
+const WRONG_TOAST = { ms: 10_000, fadeMs: 1_000 }
 
 const quiz = () => getQuiz(session!.quizId)!
 
