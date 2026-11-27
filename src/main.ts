@@ -33,7 +33,7 @@ import { createHoodPanel } from './ui/hoodPanel'
 import { createMenu } from './ui/menu'
 import { createResults, shareLink } from './ui/results'
 import { createSheet } from './ui/sheet'
-import { showToast } from './ui/toast'
+import { hideToast, showToast } from './ui/toast'
 
 const source = SOURCES['fieldmaps-adm0']!
 const log = createFetchLog()
@@ -55,6 +55,8 @@ let timer: ReturnType<typeof setInterval> | undefined
 
 // Wrong-guess feedback: 10 s, fading over the last second (matches flashWrong).
 const WRONG_TOAST = { ms: 10_000, fadeMs: 1_000 }
+
+const ZOOM_IN = 'Zoom in to guess'
 
 const quiz = () => getQuiz(session!.quizId)!
 
@@ -122,7 +124,7 @@ function applyInput(r: { state: InputState; action: InputAction }): InputAction 
 }
 
 function handleAction(action: InputAction): void {
-  if (action.type === 'zoom-in') showToast('Zoom in to guess')
+  if (action.type === 'zoom-in') showToast(ZOOM_IN)
   else if (action.type === 'guess') void runGuess(action.lng, action.lat)
 }
 
@@ -259,9 +261,11 @@ function wireMap(): void {
     )
   })
 
-  // Zooming out below the guess threshold drops the pin and hides "Guess here".
+  // Zooming out below the guess threshold drops the pin and hides "Guess here";
+  // zooming in past it dismisses "Zoom in to guess".
   map.on('zoom', () => {
     if (!session) return
+    if (map.getZoom() >= quiz().minGuessZoom) hideToast(ZOOM_IN)
     if (input.pin && map.getZoom() < quiz().minGuessZoom) {
       input = { ...input, pin: null }
       syncPin()

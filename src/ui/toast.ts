@@ -16,3 +16,10 @@ export function showToast(message: string, { ms = 3000, fadeMs = 200 } = {}): vo
   clearTimeout(timer)
   timer = setTimeout(() => el?.classList.remove('show'), ms - fadeMs)
 }
+
+/** Hide the toast now, but only if it is still showing `message`. */
+export function hideToast(message: string): void {
+  if (!el?.classList.contains('show') || el.textContent !== message) return
+  clearTimeout(timer)
+  el.classList.remove('show')
+}
