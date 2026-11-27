@@ -38,8 +38,8 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
 .wz-guess[hidden] { display: none; }
 
 /* mid-screen */
-.wz-toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; background: rgba(20, 20, 20, 0.92);
-  color: #fff; font-size: 17px; padding: 12px 20px; border-radius: 6px; max-width: calc(100vw - 32px); box-sizing: border-box;
+.wz-toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; background: #fff;
+  color: #222; font-size: 17px; font-weight: 600; padding: 12px 20px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); border-radius: 6px; max-width: calc(100vw - 32px); box-sizing: border-box;
   opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .wz-toast.show { opacity: 1; }
 
