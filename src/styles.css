@@ -1,0 +1,33 @@
+html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+#map { position: fixed; inset: 0; }
+
+.wz-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.45); z-index: 10; padding: 16px; box-sizing: border-box; }
+.wz-overlay[hidden] { display: none; }
+.wz-card { background: #fff; color: #222; border-radius: 8px; padding: 20px 24px; max-width: 360px; width: 100%;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
+.wz-card h1 { margin: 0 0 8px; font-size: 22px; }
+.wz-card p { margin: 0 0 12px; }
+.wz-quizzes { display: flex; flex-direction: column; gap: 8px; }
+.wz-card button, .wz-hud button, .wz-guess { font: inherit; padding: 10px 14px; border: 0; border-radius: 6px;
+  background: #1b6ef3; color: #fff; cursor: pointer; }
+.wz-card button.secondary { background: #e4e6ea; color: #222; margin-left: 8px; }
+.wz-hud button:disabled { opacity: 0.5; cursor: default; }
+
+.wz-hud { position: fixed; top: 8px; left: 8px; z-index: 5; background: rgba(255, 255, 255, 0.95); color: #222;
+  border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); max-width: calc(100vw - 80px); }
+.wz-hud[hidden] { display: none; }
+.wz-target { font-weight: 700; font-size: 18px; }
+.wz-stats { display: flex; gap: 10px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.wz-penalty { color: #b3261e; }
+.wz-row { display: flex; align-items: center; gap: 12px; }
+.wz-hints { display: flex; gap: 10px; font-size: 14px; }
+
+.wz-guess { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 5; font-size: 18px; padding: 14px 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+.wz-guess[hidden] { display: none; }
+
+.wz-toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 20; background: rgba(20, 20, 20, 0.92);
+  color: #fff; padding: 10px 16px; border-radius: 6px; max-width: calc(100vw - 32px); box-sizing: border-box;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.wz-toast.show { opacity: 1; }

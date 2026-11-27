@@ -1,0 +1,67 @@
+import { QUIZZES } from '../config/quizzes'
+
+export interface Menu {
+  showMenu(): void
+  showLoading(): void
+  showError(message: string, onRetry: () => void): void
+  hide(): void
+}
+
+function button(label: string, onClick: () => void, className = ''): HTMLButtonElement {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.textContent = label
+  b.className = className
+  b.addEventListener('click', onClick)
+  return b
+}
+
+export function createMenu(parent: HTMLElement, onPick: (quizId: string) => void): Menu {
+  const root = document.createElement('div')
+  root.className = 'wz-overlay'
+  parent.append(root)
+
+  const card = (...children: (string | Node)[]) => {
+    const c = document.createElement('div')
+    c.className = 'wz-card'
+    c.append(...children)
+    root.replaceChildren(c)
+    root.hidden = false
+    return c
+  }
+  const heading = (text: string) => {
+    const h = document.createElement('h1')
+    h.textContent = text
+    return h
+  }
+  const para = (text: string, className = '') => {
+    const p = document.createElement('p')
+    p.textContent = text
+    p.className = className
+    return p
+  }
+
+  const menu: Menu = {
+    showMenu() {
+      const list = document.createElement('div')
+      list.className = 'wz-quizzes'
+      for (const q of QUIZZES) list.append(button(q.title, () => onPick(q.id)))
+      card(heading('wherzit'), para('Find places on the globe. Pick a quiz.'), list)
+    },
+    showLoading() {
+      card(para('Loading…', 'wz-loading'))
+    },
+    showError(message, onRetry) {
+      card(
+        heading('Something went wrong'),
+        para(message),
+        button('Retry', onRetry),
+        button('Back to menu', () => menu.showMenu(), 'secondary'),
+      )
+    },
+    hide() {
+      root.hidden = true
+    },
+  }
+  return menu
+}
