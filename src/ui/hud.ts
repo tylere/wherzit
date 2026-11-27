@@ -1,5 +1,3 @@
-import type { Hint } from '../game/session'
-
 export interface HudModel {
   /** null once the session is finished */
   targetName: string | null
@@ -15,11 +13,7 @@ export interface HudModel {
 
 export interface Hud {
   render(m: HudModel): void
-  /** Clear hint toggles back to off (new run). */
-  reset(): void
   show(visible: boolean): void
-  /** The Borders/Labels toggles, so the layout can relocate them (small screens). */
-  hintsEl: HTMLElement
   /** The small-screen menu button (hidden by CSS on wide screens). */
   menuButton: HTMLButtonElement
 }
@@ -28,7 +22,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 
 export function createHud(
   parent: HTMLElement,
-  handlers: { onSkip(): void; onGuessHere(): void; onHint(hint: Hint, on: boolean): void },
+  handlers: { onSkip(): void; onGuessHere(): void },
 ): Hud {
   const root = document.createElement('div')
   root.className = 'wz-hud'
@@ -60,22 +54,9 @@ export function createHud(
   skip.append(skipText, skipIcon)
   skip.addEventListener('click', handlers.onSkip)
 
-  const hints = document.createElement('div')
-  hints.className = 'wz-hints'
-  const boxes: HTMLInputElement[] = []
-  for (const [hint, label] of [['b', 'Borders'], ['l', 'Labels']] as const) {
-    const l = document.createElement('label')
-    const box = document.createElement('input')
-    box.type = 'checkbox'
-    box.addEventListener('change', () => handlers.onHint(hint, box.checked))
-    boxes.push(box)
-    l.append(box, ` ${label}`)
-    hints.append(l)
-  }
-
   const row = document.createElement('div')
   row.className = 'wz-row'
-  row.append(skip, hints)
+  row.append(skip)
   const menuButton = document.createElement('button')
   menuButton.type = 'button'
   menuButton.className = 'wz-menu-btn'
@@ -93,7 +74,6 @@ export function createHud(
   parent.append(root, guess)
 
   return {
-    hintsEl: hints,
     menuButton,
     render(m) {
       target.textContent = m.targetName === null ? 'Finished' : `Find: ${m.targetName}`
@@ -104,9 +84,6 @@ export function createHud(
       guess.hidden = !m.showGuess
       checking.textContent = m.checking ? 'Checking…' : ''
       document.body.classList.toggle('wz-is-checking', m.checking)
-    },
-    reset() {
-      for (const b of boxes) b.checked = false
     },
     show(visible) {
       root.hidden = !visible

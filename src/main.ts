@@ -25,6 +25,7 @@ import { renderedHit } from './geo/renderedHit'
 import { createGestureTracker } from './input/gesture'
 import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type InputState } from './input/guessInput'
 import { createMap } from './map/createMap'
+import { createHintControl } from './map/hintControl'
 import { flashFound, flashReveal, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
 import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
@@ -57,10 +58,11 @@ const quiz = () => getQuiz(session!.quizId)!
 const hud = createHud(ui, {
   onSkip: () => skip(),
   onGuessHere: () => handleAction(applyInput(onConfirm(input))),
-  onHint(hint, on) {
-    setHintLayer(map, hint, on)
-    if (session && session.finishedAt === null) session = setHint(session, hint, on)
-  },
+})
+
+const hintControl = createHintControl((hint, on) => {
+  setHintLayer(map, hint, on)
+  if (session && session.finishedAt === null) session = setHint(session, hint, on)
 })
 
 const menu = createMenu(ui, (quizId) => void startQuiz(quizId, newSeed()))
@@ -80,7 +82,7 @@ const results = createResults(ui, {
   },
 })
 
-createSheet(ui, { menuButton: hud.menuButton, hints: hud.hintsEl, hood: createHoodPanel(log, source.selectionNote) })
+createSheet(ui, { menuButton: hud.menuButton, hood: createHoodPanel(log, source.selectionNote) })
 
 function renderHud(): void {
   if (!session) return
@@ -212,7 +214,7 @@ async function startQuiz(quizId: string, seed: string): Promise<void> {
   setFound(map, [])
   flashFound(map, null)
   setGuessMarkers(map, [])
-  hud.reset()
+  hintControl.reset()
   setHintLayer(map, 'b', false)
   setHintLayer(map, 'l', false)
   history.replaceState(null, '', encodeHash({ quiz: quizId, seed }))
@@ -300,7 +302,7 @@ async function boot(): Promise<void> {
   menu.showLoading('Loading map…')
   try {
     map = await Promise.race([
-      createMap(document.getElementById('map')!, source, pm),
+      createMap(document.getElementById('map')!, source, pm, [hintControl]),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('map load timed out')), MAP_TIMEOUT_MS)),
     ])
   } catch (err) {

@@ -1,15 +1,13 @@
 const SMALL = '(max-width: 900px)'
 
 /**
- * Small screens: hint toggles, terrain toggle and the Under-the-hood panel live in a
+ * Small screens: the terrain toggle and the Under-the-hood panel live in a
  * bottom sheet opened by the HUD's menu button. Wide screens: they sit where they started.
  */
 export function createSheet(
   parent: HTMLElement,
-  items: { menuButton: HTMLElement; hints: HTMLElement; hood: HTMLElement },
+  items: { menuButton: HTMLElement; hood: HTMLElement },
 ): void {
-  const hintsHome = items.hints.parentElement!
-  const hintsNext = items.hints.nextSibling
   parent.append(items.hood) // wide-screen home
 
   const sheet = document.createElement('div')
@@ -27,7 +25,7 @@ export function createSheet(
   close.className = 'wz-sheet-close'
   close.textContent = 'Close'
   close.addEventListener('click', () => (sheet.hidden = true))
-  body.append(items.hints, terrain, close)
+  body.append(terrain, close)
   sheet.append(body)
   sheet.addEventListener('click', (e) => {
     if (e.target === sheet) sheet.hidden = true
@@ -39,10 +37,8 @@ export function createSheet(
   const mq = window.matchMedia(SMALL)
   const place = () => {
     if (mq.matches) {
-      body.insertBefore(items.hints, terrain)
       body.insertBefore(items.hood, close)
     } else {
-      hintsHome.insertBefore(items.hints, hintsNext)
       parent.append(items.hood)
       sheet.hidden = true
     }

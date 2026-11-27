@@ -7,6 +7,7 @@ import { configureMaplibreWorker } from './worker'
 
 const CSS = `
 .wz-btn{display:flex;align-items:center;justify-content:center;width:29px;height:29px;padding:0;border:0;background:transparent;cursor:pointer;font:bold 16px sans-serif}
+.wz-hint-ctrl button[aria-pressed="true"],.wz-hint-ctrl button[aria-pressed="true"]:hover{background-color:#1b6ef3 !important;color:#fff}
 `
 
 let protocolRegistered = false
@@ -34,8 +35,16 @@ function buttonControl(title: string, label: string, onClick: () => void, extraC
   }
 }
 
-/** `quizTiles`: the app's logged PMTiles reader, shared with MapLibre so its quiz-tile reads are logged too. */
-export async function createMap(container: HTMLElement, source: Source, quizTiles?: PMTiles): Promise<maplibregl.Map> {
+/**
+ * `quizTiles`: the app's logged PMTiles reader, shared with MapLibre so its quiz-tile reads are logged too.
+ * `extraControls`: added under the terrain toggle (above attribution).
+ */
+export async function createMap(
+  container: HTMLElement,
+  source: Source,
+  quizTiles?: PMTiles,
+  extraControls: maplibregl.IControl[] = [],
+): Promise<maplibregl.Map> {
   if (!protocolRegistered) {
     configureMaplibreWorker()
     const protocol = new Protocol()
@@ -66,6 +75,7 @@ export async function createMap(container: HTMLElement, source: Source, quizTile
       map.setTerrain(terrainOn ? { source: 'terrain-dem', exaggeration } : null)
     }, 'wz-terrain'),
   )
+  for (const c of extraControls) map.addControl(c)
   // Compact attribution (built from each source's `attribution`), in the top-right control column so it
   // never collides with the bottom-right results card, Guess-here button or toasts.
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right')
