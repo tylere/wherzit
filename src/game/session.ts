@@ -12,6 +12,8 @@ export type Session = {
   index: number
   misses: number
   skips: number
+  /** Hint-button presses */
+  nudges: number
   hints: Set<Hint>
   startedAt: number
   finishedAt: number | null
@@ -36,6 +38,7 @@ export function startSession(args: {
     index: 0,
     misses: 0,
     skips: 0,
+    nudges: 0,
     hints,
     startedAt: args.now,
     finishedAt: null,
@@ -83,6 +86,10 @@ export function setHint(s: Session, hint: Hint, on: boolean): Session {
   return { ...s, hints: new Set(s.hints).add(hint) }
 }
 
+export function useNudge(s: Session): Session {
+  return s.finishedAt !== null ? s : { ...s, nudges: s.nudges + 1 }
+}
+
 export function elapsed(s: Session, now: number): number {
   const ms = (s.finishedAt ?? now) - s.startedAt
   return Math.round(ms / 100) / 10
@@ -96,5 +103,6 @@ export function toResult(s: Session): ResultState {
     miss: s.misses,
     skip: s.skips,
     hints: (s.hints.has('b') ? 'b' : '') + (s.hints.has('l') ? 'l' : ''),
+    ...(s.nudges > 0 ? { nudge: s.nudges } : {}),
   }
 }

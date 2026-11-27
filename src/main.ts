@@ -17,6 +17,7 @@ import {
   skipTarget,
   startSession,
   toResult,
+  useNudge,
   type Session,
 } from './game/session'
 import { decodeHash, encodeHash } from './game/urlState'
@@ -27,6 +28,7 @@ import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type Inp
 import { createMap } from './map/createMap'
 import { createHintControl } from './map/hintControl'
 import { flashFound, flashReveal, flashWrong, setFound, setWrong, setGuessMarkers, setHintLayer } from './map/overlays'
+import { nudgeCenter } from './map/nudge'
 import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
 import { createAboutPanel } from './ui/aboutPanel'
@@ -64,6 +66,7 @@ const quiz = () => getQuiz(session!.quizId)!
 
 const hud = createHud(ui, {
   onSkip: () => skip(),
+  onNudge: () => nudge(),
   onGuessHere: () => handleAction(applyInput(onConfirm(input))),
 })
 
@@ -98,7 +101,7 @@ function renderHud(): void {
   if (!session) return
   const s = session
   const finished = s.finishedAt !== null
-  const penalty = s.misses * PENALTIES[1].miss + s.skips * PENALTIES[1].skip
+  const penalty = s.misses * PENALTIES[1].miss + s.skips * PENALTIES[1].skip + s.nudges * PENALTIES[1].nudge
   hud.render({
     targetName: finished ? null : (currentTarget(s)?.name ?? null),
     index: s.index,
@@ -106,6 +109,7 @@ function renderHud(): void {
     seconds: elapsed(s, Date.now()),
     penalty,
     skipDisabled: finished || input.busy,
+    nudgeDisabled: finished || !labelPoints.get(currentTarget(s)?.id ?? ''),
     showGuess: !finished && input.pin !== null && map.getZoom() >= quiz().minGuessZoom,
     checking,
   })
@@ -192,6 +196,17 @@ function skip(): void {
   input = { ...input, pin: null }
   syncPin()
   if (session.finishedAt !== null) onFinish(session)
+  renderHud()
+}
+
+/** Hint button: pan halfway toward the current target's label point (costs PENALTIES nudge seconds). */
+function nudge(): void {
+  if (!session || session.finishedAt !== null) return
+  const point = labelPoints.get(currentTarget(session)?.id ?? '')
+  if (!point) return
+  session = useNudge(session)
+  const c = map.getCenter()
+  map.easeTo({ center: nudgeCenter([c.lng, c.lat], point), duration: 1000 })
   renderHud()
 }
 

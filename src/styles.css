@@ -64,7 +64,7 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; backgr
 
 .wz-hood { position: fixed; left: calc(8px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 4;
   background: rgba(255, 255, 255, 0.95); color: #222; border-radius: 8px; padding: 6px 10px; font-size: 12px;
-  max-width: min(420px, calc(100vw - 16px)); box-sizing: border-box; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); }
+  max-width: min(504px, calc(100vw - 16px)); box-sizing: border-box; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); }
 .wz-hood summary { cursor: pointer; font-weight: 600; }
 .wz-hood p { margin: 6px 0; }
 .wz-hood-rows { margin: 0; padding: 0; list-style: none; max-height: 30vh; overflow: auto; font-family: ui-monospace, monospace;

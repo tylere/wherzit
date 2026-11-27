@@ -46,3 +46,15 @@ test.each([
 ])('invalid: %s', (h) => {
   expect(decodeHash(h).kind).toBe('invalid')
 })
+
+test('Hint uses round-trip as nudge=, omitted when none', () => {
+  const s = { quiz: 'africa-20', seed: '8f3a', t: 10, miss: 0, skip: 0, hints: '', nudge: 2 }
+  expect(encodeHash(s)).toBe('#v=1&quiz=africa-20&seed=8f3a&t=10.0&miss=0&skip=0&nudge=2')
+  expect(decodeHash(encodeHash(s))).toEqual({ kind: 'result', ...s })
+  expect(encodeHash({ ...s, nudge: 0 })).not.toContain('nudge')
+})
+
+test('a bad nudge count is invalid', () => {
+  expect(decodeHash('#v=1&quiz=africa-20&seed=8f3a&t=10.0&miss=0&skip=0&nudge=x').kind).toBe('invalid')
+  expect(decodeHash('#v=1&quiz=africa-20&seed=8f3a&t=10.0&miss=0&skip=0&nudge=-1').kind).toBe('invalid')
+})

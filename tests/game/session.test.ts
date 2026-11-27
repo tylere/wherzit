@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { applyGuess, currentTarget, elapsed, setHint, skipTarget, startSession, toResult } from '../../src/game/session'
+import { applyGuess, currentTarget, elapsed, setHint, skipTarget, startSession, toResult, useNudge } from '../../src/game/session'
 
 const T = [
   { id: 'NER', name: 'Niger' },
@@ -112,4 +112,21 @@ describe('setHint after finish', () => {
 
   })
 
+})
+
+describe('useNudge (the Hint button)', () => {
+  test('counts each use and records it in the result', () => {
+    const s = useNudge(useNudge(start()))
+    expect(s.nudges).toBe(2)
+    expect(toResult(s).nudge).toBe(2)
+  })
+
+  test('no uses leaves nudge out of the result', () => {
+    expect(toResult(start())).not.toHaveProperty('nudge')
+  })
+
+  test('ignored after the run finished', () => {
+    const finished = { ...start(), finishedAt: 5000 }
+    expect(useNudge(finished)).toBe(finished)
+  })
 })

@@ -1,12 +1,13 @@
-export const PENALTIES = { 1: { miss: 10, skip: 60 } } as const
+// nudge: one press of the Hint button (pans toward the target).
+export const PENALTIES = { 1: { miss: 10, skip: 60, nudge: 5 } } as const
 export const URL_VERSION = 1
 
 export function computeScore(
-  { t, miss, skip }: { t: number; miss: number; skip: number },
+  { t, miss, skip, nudge = 0 }: { t: number; miss: number; skip: number; nudge?: number },
   v: keyof typeof PENALTIES = 1,
 ): number {
   const p = PENALTIES[v]
-  return Math.round((t + miss * p.miss + skip * p.skip) * 10) / 10
+  return Math.round((t + miss * p.miss + skip * p.skip + nudge * p.nudge) * 10) / 10
 }
 
 export function formatSeconds(s: number): string {

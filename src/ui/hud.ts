@@ -6,6 +6,7 @@ export interface HudModel {
   seconds: number
   penalty: number
   skipDisabled: boolean
+  nudgeDisabled: boolean
   showGuess: boolean
   /** a guess is being checked over the network */
   checking: boolean
@@ -22,7 +23,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 
 export function createHud(
   parent: HTMLElement,
-  handlers: { onSkip(): void; onGuessHere(): void },
+  handlers: { onSkip(): void; onNudge(): void; onGuessHere(): void },
 ): Hud {
   const root = document.createElement('div')
   root.className = 'wz-hud'
@@ -63,9 +64,16 @@ export function createHud(
   skip.append(skipText, skipIcon)
   skip.addEventListener('click', handlers.onSkip)
 
+  const nudge = document.createElement('button')
+  nudge.type = 'button'
+  nudge.className = 'wz-skip wz-nudge'
+  nudge.textContent = 'Hint'
+  nudge.title = 'Pan toward the country (+5 s)'
+  nudge.addEventListener('click', handlers.onNudge)
+
   const row = document.createElement('div')
   row.className = 'wz-row'
-  row.append(skip)
+  row.append(skip, nudge)
   const menuButton = document.createElement('button')
   menuButton.type = 'button'
   menuButton.className = 'wz-menu-btn'
@@ -91,6 +99,7 @@ export function createHud(
       time.textContent = mmss(m.seconds)
       penalty.textContent = m.penalty > 0 ? `(+${m.penalty}s)` : ''
       skip.disabled = m.skipDisabled
+      nudge.disabled = m.nudgeDisabled
       stats.hidden = root.hidden || m.targetName === null // the results card shows the final time
       guess.hidden = !m.showGuess
       checking.textContent = m.checking ? 'Checking…' : ''

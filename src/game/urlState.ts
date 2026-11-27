@@ -12,6 +12,8 @@ export interface ResultState extends ChallengeState {
   miss: number
   skip: number
   hints: string
+  /** Hint-button presses; absent means none */
+  nudge?: number
 }
 
 export type DecodedHash =
@@ -32,6 +34,7 @@ export function encodeHash(state: ChallengeState | ResultState): string {
     p.set('miss', String(state.miss))
     p.set('skip', String(state.skip))
     if (state.hints) p.set('hints', state.hints)
+    if (state.nudge) p.set('nudge', String(state.nudge))
   }
   return '#' + p.toString()
 }
@@ -53,7 +56,8 @@ export function decodeHash(hash: string): DecodedHash {
   const missRaw = p.get('miss')
   const skipRaw = p.get('skip')
   const hintsRaw = p.get('hints')
-  if (tRaw === null && missRaw === null && skipRaw === null && hintsRaw === null) {
+  const nudgeRaw = p.get('nudge')
+  if (tRaw === null && missRaw === null && skipRaw === null && hintsRaw === null && nudgeRaw === null) {
     return { kind: 'challenge', quiz, seed }
   }
 
@@ -68,5 +72,9 @@ export function decodeHash(hash: string): DecodedHash {
   const hints = hintsRaw ?? ''
   if (!HINTS.has(hints)) return invalid('bad hints')
 
-  return { kind: 'result', quiz, seed, t, miss, skip, hints }
+  if (nudgeRaw !== null && !/^\d+$/.test(nudgeRaw)) return invalid('bad counts')
+  const nudge = nudgeRaw === null ? 0 : Number(nudgeRaw)
+  if (!Number.isSafeInteger(nudge)) return invalid('bad counts')
+
+  return { kind: 'result', quiz, seed, t, miss, skip, hints, ...(nudge > 0 ? { nudge } : {}) }
 }
