@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { SOURCES } from '../../src/config/sources'
+import { buildStyle } from '../../src/map/style'
+
+const source = SOURCES['fieldmaps-adm0']!
+const style = buildStyle(source)
+const layer = (id: string) => style.layers.find((l) => l.id === id)
+
+describe('buildStyle', () => {
+  it('starts with both hint layers hidden', () => {
+    for (const id of ['hint-borders', 'hint-labels']) {
+      expect(layer(id)?.layout?.visibility).toBe('none')
+    }
+  })
+
+  it('has no road, boundary or highway layers', () => {
+    for (const l of style.layers) expect(l.id).not.toMatch(/road|boundary|highway/)
+  })
+
+  it('uses the globe projection', () => {
+    expect(style.projection?.type).toBe('globe')
+  })
+
+  it('points the quiz source at the pmtiles archive', () => {
+    const quiz = style.sources.quiz as { type: string; url: string }
+    expect(quiz.type).toBe('vector')
+    expect(quiz.url.startsWith('pmtiles://')).toBe(true)
+    expect(quiz.url.endsWith('adm0_polygons.pmtiles')).toBe(true)
+  })
+
+  it('orders layers as specified and starts found/reveal empty', () => {
+    expect(style.layers.map((l) => l.id)).toEqual([
+      'background', 'satellite', 'hint-borders', 'found', 'reveal', 'guesses', 'hint-labels',
+    ])
+    const empty = ['in', ['get', source.idField], ['literal', []]]
+    expect(layer('found')).toMatchObject({ filter: empty })
+    expect(layer('reveal')).toMatchObject({ filter: empty })
+  })
+})
