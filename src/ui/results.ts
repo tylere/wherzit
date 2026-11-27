@@ -71,15 +71,15 @@ export function createResults(
 
   return {
     show(r) {
-      const { miss: missPen, skip: skipPen, nudge: nudgePen } = PENALTIES[1]
+      const { miss: missPen, skip: skipPen, hint: hintPen } = PENALTIES[1]
       const rows = document.createElement('dl')
       const add = (k: string, v: string) => rows.append(el('dt', k), el('dd', v))
       add('Time', formatSeconds(r.t))
       add(`${plural(r.miss, 'miss', 'misses')} × ${missPen} s`, `+${formatSeconds(r.miss * missPen)}`)
       add(`${plural(r.skip, 'skip', 'skips')} × ${skipPen} s`, `+${formatSeconds(r.skip * skipPen)}`)
-      if (r.nudge) add(`${plural(r.nudge, 'hint', 'hints')} × ${nudgePen} s`, `+${formatSeconds(r.nudge * nudgePen)}`)
+      if (r.hints) add(`${plural(r.hints, 'hint', 'hints')} × ${hintPen} s`, `+${formatSeconds(r.hints * hintPen)}`)
 
-      const hints = hintsLine(r.hints)
+      const hints = hintsLine(r.layers)
       root.replaceChildren(
         el('h2', getQuiz(r.quiz)?.title ?? r.quiz),
         el('div', formatSeconds(computeScore(r)), 'wz-score'),

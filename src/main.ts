@@ -28,7 +28,7 @@ import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type Inp
 import { createMap } from './map/createMap'
 import { createHintControl } from './map/hintControl'
 import { flashFound, flashReveal, flashWrong, setFound, setWrong, setGuessMarkers, setHintLayer } from './map/overlays'
-import { nudgeCenter } from './map/nudge'
+import { nudgeCenter, nudgeFraction } from './map/nudge'
 import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
 import { createAboutPanel } from './ui/aboutPanel'
@@ -101,7 +101,7 @@ function renderHud(): void {
   if (!session) return
   const s = session
   const finished = s.finishedAt !== null
-  const penalty = s.misses * PENALTIES[1].miss + s.skips * PENALTIES[1].skip + s.nudges * PENALTIES[1].nudge
+  const penalty = s.misses * PENALTIES[1].miss + s.skips * PENALTIES[1].skip + s.nudges * PENALTIES[1].hint
   hud.render({
     targetName: finished ? null : (currentTarget(s)?.name ?? null),
     index: s.index,
@@ -199,14 +199,14 @@ function skip(): void {
   renderHud()
 }
 
-/** Hint button: pan halfway toward the current target's label point (costs PENALTIES nudge seconds). */
+/** Hint button: pan a random 5-10% of the way toward the current target's label point (costs PENALTIES hint seconds). */
 function nudge(): void {
   if (!session || session.finishedAt !== null) return
   const point = labelPoints.get(currentTarget(session)?.id ?? '')
   if (!point) return
   session = useNudge(session)
   const c = map.getCenter()
-  map.easeTo({ center: nudgeCenter([c.lng, c.lat], point), duration: 1000 })
+  map.easeTo({ center: nudgeCenter([c.lng, c.lat], point, nudgeFraction()), duration: 1000 })
   renderHud()
 }
 

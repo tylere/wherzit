@@ -230,8 +230,10 @@ simplified) and to discourage blind clicks from the globe view.
 State lives in the hash. Two forms:
 
 - Challenge / replay: `#v=1&quiz=africa-20&seed=8f3a`
-- Result: `#v=1&quiz=africa-20&seed=8f3a&t=192.4&miss=3&skip=0&hints=b`
-  (`hints`: `b` borders, `l` labels, `bl` both, omitted if none)
+- Result: `#v=1&quiz=africa-20&seed=8f3a&t=192.4&miss=3&skip=0&hints=2&borders=1`
+  (`hints`: Hint-button presses, +5 s each; `borders=1` / `labels=1`: those
+  layers were used; each omitted if zero/unused. Renamed 2026-11-27 from
+  `nudge=` and `hints=b|l|bl`.)
 
 Score is recomputed from the parts, never stored. Opening a result link
 shows the result card with "Play this quiz" (same quiz + seed). `v` versions

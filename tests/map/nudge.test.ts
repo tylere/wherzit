@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { nudgeCenter } from '../../src/map/nudge'
+import { nudgeCenter, nudgeFraction } from '../../src/map/nudge'
 import type { LngLat } from '../../src/map/skipView'
 
 const close = (a: LngLat, b: LngLat) => {
@@ -24,4 +24,10 @@ test('honours the fraction', () => {
 
 test('already there stays put', () => {
   close(nudgeCenter([12, 16], [12, 16]), [12, 16])
+})
+
+test('a Hint press moves a random 5-10% of the way', () => {
+  expect(nudgeFraction(() => 0)).toBeCloseTo(0.05, 9)
+  expect(nudgeFraction(() => 0.5)).toBeCloseTo(0.075, 9)
+  expect(nudgeFraction(() => 0.999999)).toBeLessThan(0.1)
 })

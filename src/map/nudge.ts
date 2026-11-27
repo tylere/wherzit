@@ -19,3 +19,6 @@ export function nudgeCenter(from: LngLat, to: LngLat, fraction = 0.5): LngLat {
   const [x, y, z] = [0, 1, 2].map((i) => wa * a[i]! + wb * b[i]!) as [number, number, number]
   return [Math.atan2(y, x) / RAD, Math.atan2(z, Math.hypot(x, y)) / RAD]
 }
+
+/** How far one Hint press moves toward the target: a random 5-10% of the way. */
+export const nudgeFraction = (rand: () => number = Math.random): number => 0.05 + 0.05 * rand()

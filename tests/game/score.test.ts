@@ -15,7 +15,7 @@ test('formatSeconds', () => {
   expect(formatSeconds(5)).toBe('0:05.0')
 })
 
-test('each Hint (nudge) costs 5 s; absent means none', () => {
-  expect(computeScore({ t: 100, miss: 0, skip: 0, nudge: 3 })).toBe(115)
+test('each Hint press costs 5 s; absent means none', () => {
+  expect(computeScore({ t: 100, miss: 0, skip: 0, hints: 3 })).toBe(115)
   expect(computeScore({ t: 100, miss: 0, skip: 0 })).toBe(100)
 })

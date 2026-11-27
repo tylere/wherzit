@@ -57,7 +57,7 @@ describe('session', () => {
     s = skipTarget(s, 70000).session
     expect(s.finishedAt).toBe(70000)
     expect(currentTarget(s)).toBeNull()
-    expect(toResult(s)).toEqual({ quiz: 'q', seed: 'abc', t: 70, miss: 1, skip: 1, hints: '' })
+    expect(toResult(s)).toEqual({ quiz: 'q', seed: 'abc', t: 70, miss: 1, skip: 1, layers: '' })
   })
 
   test('last correct guess finishes', () => {
@@ -79,19 +79,19 @@ describe('session', () => {
     let s = setHint(start(), 'b', true)
     s = setHint(s, 'b', false)
     s = skipTarget(skipTarget(s, 1).session, 2).session
-    expect(toResult(s).hints).toBe('b')
+    expect(toResult(s).layers).toBe('b')
   })
 
   test('hints are ordered b then l', () => {
     let s = setHint(start(), 'l', true)
     s = setHint(s, 'b', true)
     s = skipTarget(skipTarget(s, 1).session, 2).session
-    expect(toResult(s).hints).toBe('bl')
+    expect(toResult(s).layers).toBe('bl')
   })
 
   test('hints already on at start are recorded', () => {
     const s = skipTarget(skipTarget(start('l'), 1).session, 2).session
-    expect(toResult(s).hints).toBe('l')
+    expect(toResult(s).layers).toBe('l')
   })
 
   test('guesses after finish are ignored', () => {
@@ -118,11 +118,11 @@ describe('useNudge (the Hint button)', () => {
   test('counts each use and records it in the result', () => {
     const s = useNudge(useNudge(start()))
     expect(s.nudges).toBe(2)
-    expect(toResult(s).nudge).toBe(2)
+    expect(toResult(s).hints).toBe(2)
   })
 
-  test('no uses leaves nudge out of the result', () => {
-    expect(toResult(start())).not.toHaveProperty('nudge')
+  test('no uses leaves hints out of the result', () => {
+    expect(toResult(start())).not.toHaveProperty('hints')
   })
 
   test('ignored after the run finished', () => {

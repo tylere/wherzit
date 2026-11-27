@@ -102,7 +102,7 @@ export function toResult(s: Session): ResultState {
     t: elapsed(s, s.finishedAt ?? s.startedAt),
     miss: s.misses,
     skip: s.skips,
-    hints: (s.hints.has('b') ? 'b' : '') + (s.hints.has('l') ? 'l' : ''),
-    ...(s.nudges > 0 ? { nudge: s.nudges } : {}),
+    layers: (s.hints.has('b') ? 'b' : '') + (s.hints.has('l') ? 'l' : ''),
+    ...(s.nudges > 0 ? { hints: s.nudges } : {}),
   }
 }
