@@ -69,6 +69,7 @@ export async function createMap(container: HTMLElement, source: Source): Promise
     center: [0, 20],
     zoom: 1.5,
     maxPitch: 85,
+    doubleClickZoom: false,
     attributionControl: false,
   })
   map.addControl(new maplibregl.NavigationControl())

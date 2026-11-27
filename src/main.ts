@@ -196,6 +196,7 @@ map.on('click', (e) => {
         minZoom: quiz().minGuessZoom,
         movedPx: snap.movedPx,
         pointers: snap.pointers,
+        clickCount: e.originalEvent instanceof MouseEvent ? e.originalEvent.detail : undefined,
       }),
     ),
   )

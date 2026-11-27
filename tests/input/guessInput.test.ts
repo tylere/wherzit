@@ -80,6 +80,13 @@ describe('guessInput', () => {
     expect(action.type).toBe('guess')
   })
 
+  test('second click of a double click is ignored even after the first check settled', () => {
+    const first = onTap(initialInput(), mouse(8, { clickCount: 1 }))
+    expect(first.action.type).toBe('guess')
+    const settled = onCheckDone(first.state)
+    expect(onTap(settled, mouse(8, { clickCount: 2 })).action.type).toBe('ignore')
+  })
+
   test('busy tap below minZoom is ignored, not zoom-in', () => {
     const busy = onTap(initialInput(), mouse(8)).state
     expect(onTap(busy, mouse(5)).action.type).toBe('ignore')

@@ -16,6 +16,8 @@ export interface TapEvent {
   minZoom: number
   movedPx: number
   pointers: number
+  /** Native click count (`MouseEvent.detail`); a mouse click with count > 1 is a double click. */
+  clickCount?: number
 }
 
 export type InputAction =
@@ -38,6 +40,7 @@ export function initialInput(): InputState {
 export function onTap(state: InputState, e: TapEvent): InputResult {
   if (e.pointers > 1 || e.movedPx > MAX_TAP_MOVE_PX) return { state, action: { type: 'ignore' } }
   if (state.busy) return { state, action: { type: 'ignore' } }
+  if (e.pointerType === 'mouse' && (e.clickCount ?? 1) > 1) return { state, action: { type: 'ignore' } }
   if (e.zoom < e.minZoom) return { state: { ...state, pin: null }, action: { type: 'zoom-in' } }
   if (e.pointerType === 'mouse') {
     return { state: { pin: null, busy: true }, action: { type: 'guess', lng: e.lng, lat: e.lat } }
