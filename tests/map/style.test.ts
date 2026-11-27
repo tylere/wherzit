@@ -28,6 +28,14 @@ describe('buildStyle', () => {
     expect(quiz.url.endsWith('adm0_polygons.pmtiles')).toBe(true)
   })
 
+  it('credits every source with an attribution', () => {
+    const attr = (id: string) => (style.sources[id] as { attribution?: string }).attribution
+    expect(attr('satellite')).toMatch(/Esri.*Maxar.*Earthstar Geographics/)
+    expect(attr('terrain-dem')).toMatch(/AWS Terrain Tiles.*USGS.*NASA/)
+    expect(attr('openmaptiles')).toMatch(/OpenStreetMap contributors.*OpenFreeMap/)
+    expect(attr('quiz')).toMatch(/U\.S\. Department of State.*FieldMaps/)
+  })
+
   it('orders layers as specified and starts found/reveal empty', () => {
     expect(style.layers.map((l) => l.id)).toEqual([
       'background', 'satellite', 'hint-borders', 'found', 'reveal', 'guesses', 'hint-labels',

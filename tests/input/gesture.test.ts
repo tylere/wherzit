@@ -44,6 +44,15 @@ describe('gesture tracker', () => {
     expect(g.snapshot()).toEqual({ pointerType: 'mouse', movedPx: 0, pointers: 1 })
   })
 
+  test('a fresh pointerdown after a lost pointerup starts a clean gesture', () => {
+    const g = createGestureTracker()
+    g.down(1, 'mouse', 0, 0)
+    g.move(1, 300, 300) // released over the HUD: no pointerup delivered
+    g.down(1, 'mouse', 50, 50)
+    g.up(1, 50, 50)
+    expect(g.snapshot()).toEqual({ pointerType: 'mouse', movedPx: 0, pointers: 1 })
+  })
+
   test('move for an unknown pointer is ignored', () => {
     const g = createGestureTracker()
     g.move(9, 100, 100)

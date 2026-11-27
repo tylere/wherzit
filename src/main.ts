@@ -37,7 +37,8 @@ const log = createFetchLog()
 const pm = new PMTiles(createLoggedTileSource(source.pmtilesUrl, { log }))
 const getTile = (z: number, x: number, y: number) => pm.getZxy(z, x, y).then((r) => r?.data)
 
-const map = await createMap(document.getElementById('map')!, source)
+// Assigned once the map is ready; every use is behind the menu, which stays on a loading card until then.
+let map!: maplibregl.Map
 const ui = document.getElementById('ui')!
 
 let session: Session | null = null
@@ -166,7 +167,8 @@ async function startQuiz(quizId: string, seed: string): Promise<void> {
   let rows: Record<string, unknown>[]
   try {
     rows = (await loadRows(source.parquetUrl, source.columns, { log })) as Record<string, unknown>[]
-  } catch {
+  } catch (err) {
+    console.error(err)
     menu.showError("Couldn't load the quiz data.", retry)
     return
   }
@@ -197,53 +199,98 @@ async function startQuiz(quizId: string, seed: string): Promise<void> {
 }
 
 // Gesture tracking: map `click` supplies lngLat (terrain-aware); pointer events supply the rest.
+// pointerup/cancel are on window: a drag released over the HUD or a panel never reaches the canvas.
 const tracker = createGestureTracker()
-const canvas = map.getCanvasContainer()
-const pointerType = (e: PointerEvent) => (e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse')
-canvas.addEventListener('pointerdown', (e) => tracker.down(e.pointerId, pointerType(e), e.clientX, e.clientY))
-canvas.addEventListener('pointermove', (e) => tracker.move(e.pointerId, e.clientX, e.clientY))
-canvas.addEventListener('pointerup', (e) => tracker.up(e.pointerId, e.clientX, e.clientY))
-canvas.addEventListener('pointercancel', (e) => tracker.up(e.pointerId, e.clientX, e.clientY))
+function wireMap(): void {
+  const canvas = map.getCanvasContainer()
+  const pointerType = (e: PointerEvent) => (e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse')
+  canvas.addEventListener('pointerdown', (e) => tracker.down(e.pointerId, pointerType(e), e.clientX, e.clientY))
+  canvas.addEventListener('pointermove', (e) => tracker.move(e.pointerId, e.clientX, e.clientY))
+  window.addEventListener('pointerup', (e) => tracker.up(e.pointerId, e.clientX, e.clientY))
+  window.addEventListener('pointercancel', (e) => tracker.up(e.pointerId, e.clientX, e.clientY))
 
-map.on('click', (e) => {
-  if (!session || session.finishedAt !== null) return
-  const snap = tracker.snapshot()
-  handleAction(
-    applyInput(
-      onTap(input, {
-        pointerType: snap.pointerType,
-        lng: e.lngLat.lng,
-        lat: e.lngLat.lat,
-        zoom: map.getZoom(),
-        minZoom: quiz().minGuessZoom,
-        movedPx: snap.movedPx,
-        pointers: snap.pointers,
-        clickCount: e.originalEvent instanceof MouseEvent ? e.originalEvent.detail : undefined,
-      }),
-    ),
-  )
-})
+  map.on('click', (e) => {
+    if (!session || session.finishedAt !== null) return
+    const snap = tracker.snapshot()
+    handleAction(
+      applyInput(
+        onTap(input, {
+          pointerType: snap.pointerType,
+          lng: e.lngLat.lng,
+          lat: e.lngLat.lat,
+          zoom: map.getZoom(),
+          minZoom: quiz().minGuessZoom,
+          movedPx: snap.movedPx,
+          pointers: snap.pointers,
+          clickCount: e.originalEvent instanceof MouseEvent ? e.originalEvent.detail : undefined,
+        }),
+      ),
+    )
+  })
 
-// Zooming out below the guess threshold drops the pin and hides "Guess here".
-map.on('zoom', () => {
-  if (!session) return
-  if (input.pin && map.getZoom() < quiz().minGuessZoom) {
-    input = { ...input, pin: null }
-    syncPin()
-  }
-  renderHud()
-})
+  // Zooming out below the guess threshold drops the pin and hides "Guess here".
+  map.on('zoom', () => {
+    if (!session) return
+    if (input.pin && map.getZoom() < quiz().minGuessZoom) {
+      input = { ...input, pin: null }
+      syncPin()
+    }
+    renderHud()
+  })
+}
+
+/** Drop any game in progress (a new share link replaced it). */
+function abandonSession(): void {
+  clearInterval(timer)
+  session = null
+  found = []
+  input = initialInput()
+  syncPin()
+  setFound(map, [])
+  setGuessMarkers(map, [])
+  hud.show(false)
+  results.hide()
+}
 
 // Startup routing from the URL hash.
-const route = decodeHash(location.hash)
-if (route.kind === 'challenge') {
-  menu.showChallenge(getQuiz(route.quiz)!.title, () => void startQuiz(route.quiz, route.seed))
-} else if (route.kind === 'result') {
-  menu.hide()
-  results.show(route)
-} else if (route.kind === 'invalid') {
-  clearHash()
-  menu.showMenu("That link didn't work, so pick a quiz to play.")
-} else {
-  menu.showMenu()
+function routeFromHash(): void {
+  const route = decodeHash(location.hash)
+  if (route.kind === 'challenge') {
+    menu.showChallenge(getQuiz(route.quiz)!.title, () => void startQuiz(route.quiz, route.seed))
+  } else if (route.kind === 'result') {
+    menu.hide()
+    results.show(route)
+  } else if (route.kind === 'invalid') {
+    clearHash()
+    menu.showMenu("That link didn't work, so pick a quiz to play.")
+  } else {
+    menu.showMenu()
+  }
 }
+
+const MAP_TIMEOUT_MS = 20_000
+
+async function boot(): Promise<void> {
+  menu.showLoading('Loading map…')
+  try {
+    map = await Promise.race([
+      createMap(document.getElementById('map')!, source),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('map load timed out')), MAP_TIMEOUT_MS)),
+    ])
+  } catch (err) {
+    console.error(err)
+    menu.showFatal("The map couldn't start. Your browser may not support WebGL.")
+    return
+  }
+  wireMap()
+  routeFromHash()
+  // Pasting a second share link into an open tab only changes the hash. Our own history.replaceState
+  // calls never fire hashchange.
+  window.addEventListener('hashchange', () => {
+    if (decodeHash(location.hash).kind === 'none') return
+    abandonSession()
+    routeFromHash()
+  })
+}
+
+void boot()

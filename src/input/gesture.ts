@@ -22,6 +22,8 @@ export function createGestureTracker() {
 
   return {
     down(id: number, pointerType: TapEvent['pointerType'], x: number, y: number) {
+      // A pointerdown for an id we still think is down means its pointerup was lost: start clean.
+      if (down.has(id)) down.clear()
       if (down.size === 0) snap = { pointerType, movedPx: 0, pointers: 0 }
       down.set(id, { x, y })
       snap.pointers = Math.max(snap.pointers, down.size)

@@ -3,7 +3,8 @@ import { QUIZZES } from '../config/quizzes'
 export interface Menu {
   showMenu(notice?: string): void
   showChallenge(title: string, onPlay: () => void): void
-  showLoading(): void
+  showLoading(message?: string): void
+  showFatal(message: string): void
   showError(message: string, onRetry: () => void): void
   hide(): void
 }
@@ -52,8 +53,11 @@ export function createMenu(parent: HTMLElement, onPick: (quizId: string) => void
     showChallenge(title, onPlay) {
       card(heading('wherzit'), para('A friend shared this quiz with you.'), button(`Play ${title}`, onPlay), button('Pick another', () => menu.showMenu(), 'secondary'))
     },
-    showLoading() {
-      card(para('Loading…', 'wz-loading'))
+    showLoading(message = 'Loading…') {
+      card(para(message, 'wz-loading'))
+    },
+    showFatal(message) {
+      card(heading('wherzit'), para(message))
     },
     showError(message, onRetry) {
       card(
