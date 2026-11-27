@@ -30,6 +30,12 @@ export function createHud(
 
   const target = document.createElement('div')
   target.className = 'wz-target'
+  const findLabel = document.createElement('div')
+  findLabel.className = 'wz-find'
+  findLabel.textContent = 'Find'
+  const targetName = document.createElement('div')
+  targetName.className = 'wz-target-name'
+  target.append(findLabel, targetName)
   // Timing lives in its own bottom-center box.
   const stats = document.createElement('div')
   stats.className = 'wz-stats'
@@ -79,7 +85,8 @@ export function createHud(
   return {
     menuButton,
     render(m) {
-      target.textContent = m.targetName === null ? 'Finished' : `Find: ${m.targetName}`
+      findLabel.hidden = m.targetName === null
+      targetName.textContent = m.targetName ?? 'Finished'
       progress.textContent = `${Math.min(m.index + 1, m.total)} / ${m.total}`
       time.textContent = mmss(m.seconds)
       penalty.textContent = m.penalty > 0 ? `(+${m.penalty}s)` : ''
