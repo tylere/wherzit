@@ -12,8 +12,16 @@ export function setHintLayer(map: MlMap, hint: 'b' | 'l', on: boolean): void {
 }
 
 export function setFound(map: MlMap, ids: string[]): void {
-  map.setFilter('found-fill', filterFor(ids))
   map.setFilter('found', filterFor(ids))
+}
+
+let foundFillTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Fill the just-found place briefly (a permanent fill is distracting while flying around); null clears it now. */
+export function flashFound(map: MlMap, id: string | null, ms = 10_000): void {
+  clearTimeout(foundFillTimer)
+  map.setFilter('found-fill', filterFor(id === null ? [] : [id]))
+  if (id !== null) foundFillTimer = setTimeout(() => map.setFilter('found-fill', filterFor([])), ms)
 }
 
 let revealTimer: ReturnType<typeof setTimeout> | undefined

@@ -25,7 +25,7 @@ import { renderedHit } from './geo/renderedHit'
 import { createGestureTracker } from './input/gesture'
 import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type InputState } from './input/guessInput'
 import { createMap } from './map/createMap'
-import { flashReveal, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
+import { flashFound, flashReveal, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
 import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
 import { createHoodPanel } from './ui/hoodPanel'
@@ -150,6 +150,7 @@ async function runGuess(lng: number, lat: number): Promise<void> {
     if (!outcome) return
     if (outcome.kind === 'correct') {
       found = [...found, target!.id]
+      flashFound(map, target!.id)
       showToast(`Correct — ${target!.name}!`)
     } else if (outcome.kind === 'wrong')
       showToast(`That's ${outcome.hitName}, not ${outcome.targetName}. +${PENALTIES[1].miss}s`)
@@ -209,6 +210,7 @@ async function startQuiz(quizId: string, seed: string): Promise<void> {
   input = initialInput()
   syncPin()
   setFound(map, [])
+  flashFound(map, null)
   setGuessMarkers(map, [])
   hud.reset()
   setHintLayer(map, 'b', false)
@@ -270,6 +272,7 @@ function abandonSession(): void {
   input = initialInput()
   syncPin()
   setFound(map, [])
+  flashFound(map, null)
   setGuessMarkers(map, [])
   hud.show(false)
   results.hide()
