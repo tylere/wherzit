@@ -3,6 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { Protocol } from 'pmtiles'
 import type { Source } from '../config/sources'
 import { buildStyle } from './style'
+import { configureMaplibreWorker } from './worker'
 
 const CSS = `
 .wz-btn{display:flex;align-items:center;justify-content:center;width:29px;height:29px;padding:0;border:0;background:transparent;cursor:pointer;font:bold 16px sans-serif}
@@ -35,6 +36,7 @@ function buttonControl(title: string, label: string, onClick: () => void, extraC
 
 export async function createMap(container: HTMLElement, source: Source): Promise<maplibregl.Map> {
   if (!protocolRegistered) {
+    configureMaplibreWorker()
     maplibregl.addProtocol('pmtiles', new Protocol().tile)
     protocolRegistered = true
   }
