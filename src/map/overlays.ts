@@ -17,7 +17,7 @@ export function setFound(map: MlMap, ids: string[]): void {
 
 let revealTimer: ReturnType<typeof setTimeout> | undefined
 
-export function flashReveal(map: MlMap, id: string, ms = 2500): void {
+export function flashReveal(map: MlMap, id: string, ms = 15_000): void {
   clearTimeout(revealTimer)
   map.setFilter('reveal', filterFor([id]))
   revealTimer = setTimeout(() => map.setFilter('reveal', filterFor([])), ms)
