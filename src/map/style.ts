@@ -71,6 +71,23 @@ export function buildStyle(source: Source): StyleSpecification {
         filter: filter(),
         paint: { 'line-color': '#3ddc84', 'line-width': 2.5 },
       },
+      // The place a wrong guess landed in (shown briefly, then faded out by flashWrong).
+      {
+        id: 'wrong-fill',
+        type: 'fill',
+        source: 'quiz',
+        'source-layer': source.tileLayer,
+        filter: filter(),
+        paint: { 'fill-color': '#ff4d4d', 'fill-opacity': 0.35 },
+      },
+      {
+        id: 'wrong',
+        type: 'line',
+        source: 'quiz',
+        'source-layer': source.tileLayer,
+        filter: filter(),
+        paint: { 'line-color': '#ff4d4d', 'line-width': 2.5 },
+      },
       {
         id: 'reveal',
         type: 'line',

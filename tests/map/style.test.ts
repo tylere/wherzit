@@ -53,11 +53,13 @@ describe('buildStyle', () => {
 
   it('orders layers as specified and starts found/reveal empty', () => {
     expect(style.layers.map((l) => l.id)).toEqual([
-      'background', 'satellite', 'hit-area', 'hint-borders', 'found-fill', 'found', 'reveal', 'guesses', 'hint-labels',
+      'background', 'satellite', 'hit-area', 'hint-borders', 'found-fill', 'found', 'wrong-fill', 'wrong', 'reveal', 'guesses', 'hint-labels',
     ])
     const empty = ['in', ['to-string', ['get', source.idField]], ['literal', []]]
     expect(layer('found-fill')).toMatchObject({ filter: empty })
     expect(layer('found')).toMatchObject({ filter: empty })
     expect(layer('reveal')).toMatchObject({ filter: empty })
+    expect(layer('wrong-fill')).toMatchObject({ filter: empty })
+    expect(layer('wrong')).toMatchObject({ filter: empty })
   })
 })

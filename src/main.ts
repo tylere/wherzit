@@ -26,7 +26,7 @@ import { createGestureTracker } from './input/gesture'
 import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type InputState } from './input/guessInput'
 import { createMap } from './map/createMap'
 import { createHintControl } from './map/hintControl'
-import { flashFound, flashReveal, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
+import { flashFound, flashReveal, flashWrong, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
 import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
 import { createHoodPanel } from './ui/hoodPanel'
@@ -52,6 +52,9 @@ let labelPoints = new Map<string, LngLat | null>()
 let checking = false
 let pinMarker: maplibregl.Marker | null = null
 let timer: ReturnType<typeof setInterval> | undefined
+
+// Wrong-guess feedback: mid-screen for 10 s, fading over the last second (matches flashWrong).
+const WRONG_TOAST = { ms: 10_000, center: true, fadeMs: 1_000 }
 
 const quiz = () => getQuiz(session!.quizId)!
 
@@ -154,9 +157,10 @@ async function runGuess(lng: number, lat: number): Promise<void> {
       found = [...found, target!.id]
       flashFound(map, target!.id)
       showToast(`Correct — ${target!.name}!`)
-    } else if (outcome.kind === 'wrong')
-      showToast(`That's ${outcome.hitName}, not ${outcome.targetName}. +${PENALTIES[1].miss}s`)
-    else showToast(`That's open water. +${PENALTIES[1].miss}s`)
+    } else if (outcome.kind === 'wrong') {
+      if (result.status === 'hit') flashWrong(map, result.hitId)
+      showToast(`That's ${outcome.hitName}, not ${outcome.targetName}. +${PENALTIES[1].miss}s`, WRONG_TOAST)
+    } else showToast(`That's open water. +${PENALTIES[1].miss}s`, WRONG_TOAST)
     setFound(map, found)
     setGuessMarkers(map, session.guesses)
     if (session.finishedAt !== null) onFinish(session)

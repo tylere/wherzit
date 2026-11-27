@@ -1,14 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Map as MlMap } from 'maplibre-gl'
 import { SOURCES } from '../../src/config/sources'
-import { flashFound, flashReveal, setFound } from '../../src/map/overlays'
+import { flashFound, flashReveal, flashWrong, setFound } from '../../src/map/overlays'
 
 const idField = SOURCES['fieldmaps-adm0']!.idField
 const filterOf = (ids: string[]) => ['in', ['to-string', ['get', idField]], ['literal', ids]]
 
 function fakeMap() {
   const setFilter = vi.fn()
-  return { map: { setFilter } as unknown as MlMap, setFilter }
+  const setPaintProperty = vi.fn()
+  return { map: { setFilter, setPaintProperty } as unknown as MlMap, setFilter, setPaintProperty }
 }
 
 describe('setFound', () => {
@@ -71,5 +72,45 @@ describe('flashReveal', () => {
     expect(setFilter).toHaveBeenLastCalledWith('reveal', filterOf([]))
     vi.advanceTimersByTime(20_000)
     expect(setFilter).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('flashWrong', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('shows the wrongly guessed place at once, fades it from 9 s to 10 s, then clears it', () => {
+    const { map, setFilter, setPaintProperty } = fakeMap()
+    flashWrong(map, 'x')
+    for (const l of ['wrong-fill', 'wrong']) expect(setFilter).toHaveBeenCalledWith(l, filterOf(['x']))
+    // appears without a fade-in
+    expect(setPaintProperty).toHaveBeenCalledWith('wrong-fill', 'fill-opacity-transition', { duration: 0, delay: 0 })
+    expect(setPaintProperty).toHaveBeenCalledWith('wrong-fill', 'fill-opacity', 0.35)
+    expect(setPaintProperty).toHaveBeenCalledWith('wrong', 'line-opacity', 1)
+    setPaintProperty.mockClear()
+    setFilter.mockClear()
+
+    vi.advanceTimersByTime(8_999)
+    expect(setPaintProperty).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(setPaintProperty).toHaveBeenCalledWith('wrong-fill', 'fill-opacity-transition', { duration: 1000, delay: 0 })
+    expect(setPaintProperty).toHaveBeenCalledWith('wrong-fill', 'fill-opacity', 0)
+    expect(setPaintProperty).toHaveBeenCalledWith('wrong', 'line-opacity', 0)
+    expect(setFilter).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(1_000)
+    for (const l of ['wrong-fill', 'wrong']) expect(setFilter).toHaveBeenCalledWith(l, filterOf([]))
+  })
+
+  it('a second wrong guess replaces the first and restarts the clock', () => {
+    const { map, setFilter } = fakeMap()
+    flashWrong(map, 'x')
+    vi.advanceTimersByTime(9_500)
+    flashWrong(map, 'y')
+    setFilter.mockClear()
+    vi.advanceTimersByTime(9_999)
+    expect(setFilter).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(setFilter).toHaveBeenCalledWith('wrong', filterOf([]))
   })
 })
