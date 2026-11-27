@@ -18,7 +18,7 @@ async function fakeFetch(_url: unknown, init?: RequestInit): Promise<Response> {
   return new Response(data.slice(start, end + 1), { status: 206, headers: { 'Content-Range': `bytes ${start}-${end}/${total}` } })
 }
 
-test('each large-countries quiz matches exactly its 15 hand-picked names in the dataset', async () => {
+test('each largest-countries quiz matches exactly its hand-picked names in the dataset', async () => {
   const source = SOURCES['fieldmaps-adm0']!
   const rows = (await loadRows('https://example.com/adm0_points.parquet', source.columns, {
     log: createFetchLog(),
@@ -26,13 +26,24 @@ test('each large-countries quiz matches exactly its 15 hand-picked names in the 
   })) as Record<string, unknown>[]
 
   const regions = Object.keys(LARGE_COUNTRIES)
-  expect(regions.sort()).toEqual(['Africa', 'Americas', 'Asia', 'Europe'])
+  expect(regions.sort()).toEqual(['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'])
   for (const region of regions) {
     const names = LARGE_COUNTRIES[region]!
-    expect(names).toHaveLength(15)
-    const quiz = QUIZZES.find((q) => q.id === `${region.toLowerCase()}-large-15`)!
-    expect(quiz.count).toBe(15)
+    expect(names).toHaveLength(region === 'Oceania' ? 6 : 15) // Oceania has only 18 states, mostly tiny islands
+    const quiz = QUIZZES.find((q) => q.id === `${region.toLowerCase()}-large-${names.length}`)!
+    expect(quiz.count).toBe(names.length)
     const matched = rows.filter((r) => quiz.where(r)).map((r) => r[source.nameField])
     expect(matched.sort()).toEqual([...names].sort())
   }
+})
+
+test('the Oceania quiz covers all 18 Oceania states', async () => {
+  const source = SOURCES['fieldmaps-adm0']!
+  const rows = (await loadRows('https://example.com/adm0_points.parquet', source.columns, {
+    log: createFetchLog(),
+    fetchImpl: fakeFetch as typeof fetch,
+  })) as Record<string, unknown>[]
+  const quiz = QUIZZES.find((q) => q.id === 'oceania-18')!
+  expect(quiz.count).toBe(18)
+  expect(rows.filter((r) => quiz.where(r))).toHaveLength(18)
 })

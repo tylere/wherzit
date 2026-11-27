@@ -8,7 +8,8 @@ export interface Quiz {
 }
 
 /**
- * The 15 largest countries (by land area) in each FieldMaps region, hand-picked: the dataset has no area
+ * The largest countries (by land area) in each FieldMaps region: 15 each, but 6 for Oceania (18 states,
+ * mostly tiny islands); hand-picked: the dataset has no area
  * column. Names are adm0_name exactly as in the data (iso3 isn't unique: e.g. the Canary Islands are ESP).
  * FieldMaps puts Russia in Europe and Türkiye and Kazakhstan in Asia.
  */
@@ -30,6 +31,7 @@ export const LARGE_COUNTRIES: Record<string, string[]> = {
     'Bolivia (Plurinational State of)', 'Venezuela (Bolivarian Republic of)', 'Chile', 'Paraguay', 'Ecuador', 'Guyana',
     'Uruguay', 'Suriname',
   ],
+  Oceania: ['Australia', 'Papua New Guinea', 'New Zealand', 'Solomon Islands', 'Fiji', 'Vanuatu'],
 }
 
 function regionQuiz(id: string, title: string, region: string | null, count: number, names?: string[]): Quiz {
@@ -52,9 +54,10 @@ export const QUIZZES: Quiz[] = [
   regionQuiz('europe-20', 'Europe (20)', 'Europe', 20),
   regionQuiz('asia-20', 'Asia (20)', 'Asia', 20),
   regionQuiz('americas-20', 'Americas (20)', 'Americas', 20),
+  regionQuiz('oceania-18', 'Oceania (18)', 'Oceania', 18),
   regionQuiz('world-50', 'World (50)', null, 50),
-  ...['Africa', 'Europe', 'Asia', 'Americas'].map((r) =>
-    regionQuiz(`${r.toLowerCase()}-large-15`, `${r}: largest 15`, r, 15, LARGE_COUNTRIES[r]),
+  ...Object.entries(LARGE_COUNTRIES).map(([r, names]) =>
+    regionQuiz(`${r.toLowerCase()}-large-${names.length}`, `${r}: largest ${names.length}`, r, names.length, names),
   ),
 ]
 
