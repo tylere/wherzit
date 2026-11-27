@@ -32,7 +32,7 @@ describe('buildStyle', () => {
     expect(style.layers.map((l) => l.id)).toEqual([
       'background', 'satellite', 'hint-borders', 'found', 'reveal', 'guesses', 'hint-labels',
     ])
-    const empty = ['in', ['get', source.idField], ['literal', []]]
+    const empty = ['in', ['to-string', ['get', source.idField]], ['literal', []]]
     expect(layer('found')).toMatchObject({ filter: empty })
     expect(layer('reveal')).toMatchObject({ filter: empty })
   })

@@ -1,11 +1,12 @@
 import type { StyleSpecification } from 'maplibre-gl'
 import type { Source } from '../config/sources'
 
-const EMPTY_FILTER = (idField: string) =>
-  ['in', ['get', idField], ['literal', [] as string[]]] as ['in', unknown, unknown]
+// to-string tolerates a numeric id in the tiles vs string ids in the quiz.
+export const idFilter = (idField: string, ids: string[]) =>
+  ['in', ['to-string', ['get', idField]], ['literal', ids]] as never
 
 export function buildStyle(source: Source): StyleSpecification {
-  const filter = () => EMPTY_FILTER(source.idField) as never
+  const filter = () => idFilter(source.idField, [])
   return {
     version: 8,
     projection: { type: 'globe' },
