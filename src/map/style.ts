@@ -38,6 +38,14 @@ export function buildStyle(source: Source): StyleSpecification {
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': '#0b1d2e' } },
       { id: 'satellite', type: 'raster', source: 'satellite' },
+      // Invisible but rendered, so queryRenderedFeatures can resolve most guesses from loaded tiles.
+      {
+        id: 'hit-area',
+        type: 'fill',
+        source: 'quiz',
+        'source-layer': source.tileLayer,
+        paint: { 'fill-opacity': 0 },
+      },
       {
         id: 'hint-borders',
         type: 'line',

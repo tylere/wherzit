@@ -9,6 +9,8 @@ export interface HudModel {
   penalty: number
   skipDisabled: boolean
   showGuess: boolean
+  /** a guess is being checked over the network */
+  checking: boolean
 }
 
 export interface Hud {
@@ -40,7 +42,10 @@ export function createHud(
   const time = document.createElement('span')
   const penalty = document.createElement('span')
   penalty.className = 'wz-penalty'
-  stats.append(progress, time, penalty)
+  const checking = document.createElement('span')
+  checking.className = 'wz-checking'
+  checking.setAttribute('role', 'status')
+  stats.append(progress, time, penalty, checking)
 
   const skip = document.createElement('button')
   skip.type = 'button'
@@ -97,6 +102,8 @@ export function createHud(
       penalty.textContent = m.penalty > 0 ? `(+${m.penalty}s)` : ''
       skip.disabled = m.skipDisabled
       guess.hidden = !m.showGuess
+      checking.textContent = m.checking ? 'Checking…' : ''
+      document.body.classList.toggle('wz-is-checking', m.checking)
     },
     reset() {
       for (const b of boxes) b.checked = false

@@ -10,6 +10,8 @@ export type Source = {
   tileMaxZoom: number
   idField: string
   nameField: string
+  /** GeoParquet point column in the selection file (label point, used to show a skipped place). */
+  pointField: string
   columns: string[]
   geometryKind: 'polygon'
   selectionNote?: string
@@ -29,7 +31,8 @@ export const SOURCES: Record<string, Source> = {
     tileMaxZoom: 12,
     idField: 'adm0_id',
     nameField: 'adm0_name',
-    columns: ['adm0_id', 'adm0_name', 'region1_nm', 'status_nm'],
+    pointField: 'geometry',
+    columns: ['adm0_id', 'adm0_name', 'region1_nm', 'status_nm', 'geometry'],
     geometryKind: 'polygon',
     selectionNote:
       'Reading the 23 KB label-points file: same ids and attributes; the 760 MB polygon file needs 341 requests / 0.89 MB just for these columns.',

@@ -21,10 +21,12 @@ import {
 } from './game/session'
 import { decodeHash, encodeHash } from './game/urlState'
 import { checkGuess } from './geo/hitTest'
+import { renderedHit } from './geo/renderedHit'
 import { createGestureTracker } from './input/gesture'
 import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type InputState } from './input/guessInput'
 import { createMap } from './map/createMap'
 import { flashReveal, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
+import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
 import { createHoodPanel } from './ui/hoodPanel'
 import { createMenu } from './ui/menu'
@@ -34,7 +36,8 @@ import { showToast } from './ui/toast'
 
 const source = SOURCES['fieldmaps-adm0']!
 const log = createFetchLog()
-const pm = new PMTiles(createLoggedTileSource(source.pmtilesUrl, { log }))
+// One logged reader shared by the map (rendering) and the guess fallback, so both appear in the panel.
+const pm = new PMTiles(createLoggedTileSource(source.pmtilesUrl, { log, purpose: 'quiz tiles' }))
 const getTile = (z: number, x: number, y: number) => pm.getZxy(z, x, y).then((r) => r?.data)
 
 // Assigned once the map is ready; every use is behind the menu, which stays on a loading card until then.
@@ -44,6 +47,8 @@ const ui = document.getElementById('ui')!
 let session: Session | null = null
 let input: InputState = initialInput()
 let found: string[] = []
+let labelPoints = new Map<string, LngLat | null>()
+let checking = false
 let pinMarker: maplibregl.Marker | null = null
 let timer: ReturnType<typeof setInterval> | undefined
 
@@ -90,6 +95,7 @@ function renderHud(): void {
     penalty,
     skipDisabled: finished || input.busy,
     showGuess: !finished && input.pin !== null && map.getZoom() >= quiz().minGuessZoom,
+    checking,
   })
 }
 
@@ -115,12 +121,26 @@ function handleAction(action: InputAction): void {
   else if (action.type === 'guess') void runGuess(action.lng, action.lat)
 }
 
+/** Resolve from tiles the map has already rendered; null if the point is off-screen or tiles are loading. */
+function renderedGuess(lng: number, lat: number) {
+  const p = map.project([lng, lat])
+  const c = map.getCanvas()
+  if (p.x < 0 || p.y < 0 || p.x > c.clientWidth || p.y > c.clientHeight) return null
+  return renderedHit(map.queryRenderedFeatures(p, { layers: ['hit-area'] }), source, map.isSourceLoaded('quiz'))
+}
+
 async function runGuess(lng: number, lat: number): Promise<void> {
   try {
-    const result = await checkGuess({ lng, lat, mapZoom: map.getZoom(), source, getTile })
-    if (result.status === 'error') {
-      showToast("Couldn't check that guess — try again")
-      return
+    let result = renderedGuess(lng, lat) ?? null
+    if (!result) {
+      checking = true
+      renderHud()
+      const fetched = await checkGuess({ lng, lat, mapZoom: map.getZoom(), source, getTile })
+      if (fetched.status === 'error') {
+        showToast("Couldn't check that guess — try again")
+        return
+      }
+      result = fetched
     }
     if (!session) return
     const target = currentTarget(session)
@@ -136,6 +156,7 @@ async function runGuess(lng: number, lat: number): Promise<void> {
     setGuessMarkers(map, session.guesses)
     if (session.finishedAt !== null) onFinish(session)
   } finally {
+    checking = false
     input = onCheckDone(input)
     renderHud()
   }
@@ -146,6 +167,7 @@ function skip(): void {
   const { session: next, skipped } = skipTarget(session, Date.now())
   session = next
   flashReveal(map, skipped.id)
+  showSkipped(map, { id: skipped.id, point: labelPoints.get(skipped.id) ?? null, tileLayer: source.tileLayer, idField: source.idField })
   showToast(`That was ${skipped.name}. +${PENALTIES[1].skip}s`)
   input = { ...input, pin: null }
   syncPin()
@@ -172,10 +194,9 @@ async function startQuiz(quizId: string, seed: string): Promise<void> {
     menu.showError("Couldn't load the quiz data.", retry)
     return
   }
-  const targets = selectTargets(rows, q, seed, source.idField).map((row) => ({
-    id: String(row[source.idField]),
-    name: String(row[source.nameField]),
-  }))
+  const selected = selectTargets(rows, q, seed, source.idField)
+  const targets = selected.map((row) => ({ id: String(row[source.idField]), name: String(row[source.nameField]) }))
+  labelPoints = new Map(selected.map((row) => [String(row[source.idField]), pointFromGeometry(row[source.pointField])]))
   if (targets.length === 0) {
     menu.showError('No places matched this quiz', retry)
     return
@@ -274,7 +295,7 @@ async function boot(): Promise<void> {
   menu.showLoading('Loading map…')
   try {
     map = await Promise.race([
-      createMap(document.getElementById('map')!, source),
+      createMap(document.getElementById('map')!, source, pm),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('map load timed out')), MAP_TIMEOUT_MS)),
     ])
   } catch (err) {

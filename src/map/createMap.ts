@@ -1,6 +1,6 @@
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Protocol } from 'pmtiles'
+import { PMTiles, Protocol } from 'pmtiles'
 import type { Source } from '../config/sources'
 import { buildStyle } from './style'
 import { configureMaplibreWorker } from './worker'
@@ -34,10 +34,13 @@ function buttonControl(title: string, label: string, onClick: () => void, extraC
   }
 }
 
-export async function createMap(container: HTMLElement, source: Source): Promise<maplibregl.Map> {
+/** `quizTiles`: the app's logged PMTiles reader, shared with MapLibre so its quiz-tile reads are logged too. */
+export async function createMap(container: HTMLElement, source: Source, quizTiles?: PMTiles): Promise<maplibregl.Map> {
   if (!protocolRegistered) {
     configureMaplibreWorker()
-    maplibregl.addProtocol('pmtiles', new Protocol().tile)
+    const protocol = new Protocol()
+    if (quizTiles) protocol.add(quizTiles)
+    maplibregl.addProtocol('pmtiles', protocol.tile)
     protocolRegistered = true
   }
   const style = document.createElement('style')

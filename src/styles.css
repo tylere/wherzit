@@ -85,3 +85,11 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
 @media (min-width: 901px) {
   .wz-sheet { display: none; }
 }
+
+/* Guess being checked over the network */
+.wz-checking { color: #ffd166; font-weight: 600; }
+.wz-checking:empty { display: none; }
+.wz-is-checking .maplibregl-canvas-container,
+.wz-is-checking .maplibregl-canvas { cursor: progress !important; }
+.wz-is-checking .maplibregl-marker { animation: wz-pulse 0.7s ease-in-out infinite alternate; }
+@keyframes wz-pulse { from { opacity: 1; } to { opacity: 0.35; } }

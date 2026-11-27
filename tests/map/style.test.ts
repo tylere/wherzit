@@ -17,6 +17,14 @@ describe('buildStyle', () => {
     for (const l of style.layers) expect(l.id).not.toMatch(/road|boundary|highway/)
   })
 
+  it('has an invisible, queryable fill of quiz polygons for instant guess checks', () => {
+    const l = layer('hit-area') as { type: string; source: string; layout?: { visibility?: string }; paint?: Record<string, unknown> }
+    expect(l.type).toBe('fill')
+    expect(l.source).toBe('quiz')
+    expect(l.layout?.visibility).not.toBe('none')
+    expect(l.paint?.['fill-opacity']).toBe(0)
+  })
+
   it('uses the globe projection', () => {
     expect(style.projection?.type).toBe('globe')
   })
@@ -38,7 +46,7 @@ describe('buildStyle', () => {
 
   it('orders layers as specified and starts found/reveal empty', () => {
     expect(style.layers.map((l) => l.id)).toEqual([
-      'background', 'satellite', 'hint-borders', 'found', 'reveal', 'guesses', 'hint-labels',
+      'background', 'satellite', 'hit-area', 'hint-borders', 'found', 'reveal', 'guesses', 'hint-labels',
     ])
     const empty = ['in', ['to-string', ['get', source.idField]], ['literal', []]]
     expect(layer('found')).toMatchObject({ filter: empty })
