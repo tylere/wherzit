@@ -132,7 +132,7 @@ Quiz {
   source,         // Source id
   where(row),     // e.g. region1_nm == "Africa" && status_nm == "State"
   count,          // 20
-  minGuessZoom    // default 6
+  minGuessZoom    // 0 for all current quizzes (was 6; changed 2026-11-27 to allow guessing zoomed out)
 }
 ```
 

@@ -37,6 +37,10 @@ describe('buildStyle', () => {
     expect(ids.indexOf('wrong')).toBeLessThan(ids.indexOf('found-fill'))
   })
 
+  it('draws hint borders in pink', () => {
+    expect((layer('hint-borders') as { paint?: Record<string, unknown> }).paint?.['line-color']).toBe('#ff5ccd')
+  })
+
   it('uses the globe projection', () => {
     expect(style.projection?.type).toBe('globe')
   })

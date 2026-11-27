@@ -45,7 +45,8 @@ function regionQuiz(id: string, title: string, region: string | null, count: num
       (region === null || row.region1_nm === region) &&
       (!only || only.has(String(row.adm0_name))),
     count,
-    minGuessZoom: 6,
+    // Guess at any zoom; low-zoom tiles are simplified, so clicks near borders are less accurate zoomed out.
+    minGuessZoom: 0,
   }
 }
 
@@ -55,7 +56,7 @@ export const QUIZZES: Quiz[] = [
   regionQuiz('asia-20', 'Asia (20)', 'Asia', 20),
   regionQuiz('americas-20', 'Americas (20)', 'Americas', 20),
   regionQuiz('oceania-18', 'Oceania (18)', 'Oceania', 18),
-  regionQuiz('world-50', 'World (50)', null, 50),
+  regionQuiz('world-20', 'World (20)', null, 20),
   ...Object.entries(LARGE_COUNTRIES).map(([r, names]) =>
     regionQuiz(`${r.toLowerCase()}-large-${names.length}`, `${r}: largest ${names.length}`, r, names.length, names),
   ),
