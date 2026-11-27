@@ -52,7 +52,7 @@ export function buildStyle(source: Source): StyleSpecification {
         source: 'quiz',
         'source-layer': source.tileLayer,
         layout: { visibility: 'none' },
-        paint: { 'line-color': '#ff5ccd', 'line-width': 1.4, 'line-opacity': 0.9 },
+        paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-opacity': 0.9 },
       },
       // Wrong guesses: outlined for the rest of the run, filled briefly (flashWrong). Under found, so a
       // country guessed wrongly and later found shows green.

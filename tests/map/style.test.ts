@@ -37,8 +37,10 @@ describe('buildStyle', () => {
     expect(ids.indexOf('wrong')).toBeLessThan(ids.indexOf('found-fill'))
   })
 
-  it('draws hint borders in pink', () => {
-    expect((layer('hint-borders') as { paint?: Record<string, unknown> }).paint?.['line-color']).toBe('#ff5ccd')
+  it('draws hint borders white and thick enough to see over imagery', () => {
+    const paint = (layer('hint-borders') as { paint?: Record<string, unknown> }).paint
+    expect(paint?.['line-color']).toBe('#ffffff')
+    expect(paint?.['line-width']).toBeGreaterThanOrEqual(2.5)
   })
 
   it('uses the globe projection', () => {
