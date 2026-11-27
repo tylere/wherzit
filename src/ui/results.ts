@@ -8,6 +8,8 @@ export interface Results {
   hide(): void
 }
 
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
 export function hintsLine(hints: string): string | null {
   if (hints === 'bl') return 'with borders and labels'
   if (hints === 'b') return 'with borders'
@@ -66,7 +68,6 @@ export function createResults(
     b.addEventListener('click', onClick)
     return b
   }
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
   return {
     show(r) {
@@ -74,8 +75,8 @@ export function createResults(
       const rows = document.createElement('dl')
       const add = (k: string, v: string) => rows.append(el('dt', k), el('dd', v))
       add('Time', formatSeconds(r.t))
-      add(`${plural(r.miss, 'miss')} × ${missPen} s`, `+${formatSeconds(r.miss * missPen)}`)
-      add(`${plural(r.skip, 'skip')} × ${skipPen} s`, `+${formatSeconds(r.skip * skipPen)}`)
+      add(`${plural(r.miss, 'miss', 'misses')} × ${missPen} s`, `+${formatSeconds(r.miss * missPen)}`)
+      add(`${plural(r.skip, 'skip', 'skips')} × ${skipPen} s`, `+${formatSeconds(r.skip * skipPen)}`)
 
       const hints = hintsLine(r.hints)
       root.replaceChildren(

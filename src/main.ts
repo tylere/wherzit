@@ -26,7 +26,7 @@ import { createGestureTracker } from './input/gesture'
 import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type InputState } from './input/guessInput'
 import { createMap } from './map/createMap'
 import { createHintControl } from './map/hintControl'
-import { flashFound, flashReveal, flashWrong, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
+import { flashFound, flashReveal, flashWrong, setFound, setWrong, setGuessMarkers, setHintLayer } from './map/overlays'
 import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
 import { createAboutPanel } from './ui/aboutPanel'
@@ -49,6 +49,7 @@ const ui = document.getElementById('ui')!
 let session: Session | null = null
 let input: InputState = initialInput()
 let found: string[] = []
+let wrong: string[] = []
 let labelPoints = new Map<string, LngLat | null>()
 let checking = false
 let pinMarker: maplibregl.Marker | null = null
@@ -164,7 +165,11 @@ async function runGuess(lng: number, lat: number): Promise<void> {
       flashFound(map, target!.id)
       showToast(`Correct — ${target!.name}!`)
     } else if (outcome.kind === 'wrong') {
-      if (result.status === 'hit') flashWrong(map, result.hitId)
+      if (result.status === 'hit') {
+        if (!wrong.includes(result.hitId)) wrong = [...wrong, result.hitId]
+        setWrong(map, wrong)
+        flashWrong(map, result.hitId)
+      }
       showToast(`That's ${outcome.hitName}, not ${outcome.targetName}. +${PENALTIES[1].miss}s`, WRONG_TOAST)
     } else showToast(`That's open water. +${PENALTIES[1].miss}s`, WRONG_TOAST)
     setFound(map, found)
@@ -219,9 +224,12 @@ async function startQuiz(quizId: string, seed: string): Promise<void> {
 
   clearInterval(timer)
   found = []
+  wrong = []
   input = initialInput()
   syncPin()
   setFound(map, [])
+  setWrong(map, [])
+  flashWrong(map, null)
   flashFound(map, null)
   setGuessMarkers(map, [])
   hintControl.reset()
@@ -283,9 +291,12 @@ function abandonSession(): void {
   clearInterval(timer)
   session = null
   found = []
+  wrong = []
   input = initialInput()
   syncPin()
   setFound(map, [])
+  setWrong(map, [])
+  flashWrong(map, null)
   flashFound(map, null)
   setGuessMarkers(map, [])
   hud.show(false)

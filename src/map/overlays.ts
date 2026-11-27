@@ -24,24 +24,31 @@ export function flashFound(map: MlMap, id: string | null, ms = 10_000): void {
   if (id !== null) foundFillTimer = setTimeout(() => map.setFilter('found-fill', filterFor([])), ms)
 }
 
+/** Outline every place a wrong guess landed in (kept for the rest of the run). */
+export function setWrong(map: MlMap, ids: string[]): void {
+  map.setFilter('wrong', filterFor(ids))
+}
+
 let wrongTimers: ReturnType<typeof setTimeout>[] = []
 
-/** Show the place a wrong guess hit, fade it out over the last `fadeMs`, then clear it. */
-export function flashWrong(map: MlMap, id: string, ms = 10_000, fadeMs = 1_000): void {
+/** Fill the place a wrong guess hit, fade the fill over the last `fadeMs`, then clear it; null clears it now. */
+export function flashWrong(map: MlMap, id: string | null, ms = 10_000, fadeMs = 1_000): void {
   for (const t of wrongTimers) clearTimeout(t)
-  const opacity = (fill: number, line: number, duration: number) => {
+  wrongTimers = []
+  const fill = (opacity: number, duration: number) => {
     map.setPaintProperty('wrong-fill', 'fill-opacity-transition', { duration, delay: 0 })
-    map.setPaintProperty('wrong', 'line-opacity-transition', { duration, delay: 0 })
-    map.setPaintProperty('wrong-fill', 'fill-opacity', fill)
-    map.setPaintProperty('wrong', 'line-opacity', line)
+    map.setPaintProperty('wrong-fill', 'fill-opacity', opacity)
   }
-  const show = (ids: string[]) => {
-    map.setFilter('wrong-fill', filterFor(ids))
-    map.setFilter('wrong', filterFor(ids))
+  if (id === null) {
+    map.setFilter('wrong-fill', filterFor([]))
+    return
   }
-  opacity(0.35, 1, 0)
-  show([id])
-  wrongTimers = [setTimeout(() => opacity(0, 0, fadeMs), ms - fadeMs), setTimeout(() => show([]), ms)]
+  fill(0.35, 0)
+  map.setFilter('wrong-fill', filterFor([id]))
+  wrongTimers = [
+    setTimeout(() => fill(0, fadeMs), ms - fadeMs),
+    setTimeout(() => map.setFilter('wrong-fill', filterFor([])), ms),
+  ]
 }
 
 let revealTimer: ReturnType<typeof setTimeout> | undefined

@@ -54,6 +54,24 @@ export function buildStyle(source: Source): StyleSpecification {
         layout: { visibility: 'none' },
         paint: { 'line-color': '#ffffff', 'line-width': 1.2, 'line-opacity': 0.85 },
       },
+      // Wrong guesses: outlined for the rest of the run, filled briefly (flashWrong). Under found, so a
+      // country guessed wrongly and later found shows green.
+      {
+        id: 'wrong-fill',
+        type: 'fill',
+        source: 'quiz',
+        'source-layer': source.tileLayer,
+        filter: filter(),
+        paint: { 'fill-color': '#ff4d4d', 'fill-opacity': 0.35 },
+      },
+      {
+        id: 'wrong',
+        type: 'line',
+        source: 'quiz',
+        'source-layer': source.tileLayer,
+        filter: filter(),
+        paint: { 'line-color': '#ff4d4d', 'line-width': 2.5 },
+      },
       // Filled, so a found place still shows when zoomed in past its borders.
       {
         id: 'found-fill',
@@ -70,23 +88,6 @@ export function buildStyle(source: Source): StyleSpecification {
         'source-layer': source.tileLayer,
         filter: filter(),
         paint: { 'line-color': '#3ddc84', 'line-width': 2.5 },
-      },
-      // The place a wrong guess landed in (shown briefly, then faded out by flashWrong).
-      {
-        id: 'wrong-fill',
-        type: 'fill',
-        source: 'quiz',
-        'source-layer': source.tileLayer,
-        filter: filter(),
-        paint: { 'fill-color': '#ff4d4d', 'fill-opacity': 0.35 },
-      },
-      {
-        id: 'wrong',
-        type: 'line',
-        source: 'quiz',
-        'source-layer': source.tileLayer,
-        filter: filter(),
-        paint: { 'line-color': '#ff4d4d', 'line-width': 2.5 },
       },
       {
         id: 'reveal',

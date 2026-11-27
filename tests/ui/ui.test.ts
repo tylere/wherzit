@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { formatBytes, summarize } from '../../src/ui/hoodFormat'
-import { hintsLine } from '../../src/ui/results'
+import { hintsLine, plural } from '../../src/ui/results'
 
 const e = (file: string, bytes: number, fileSize: number | null) => ({ purpose: 'p', file, offset: 0, bytes, fileSize, ms: 1 })
 
@@ -32,5 +32,14 @@ describe('hintsLine', () => {
     expect(hintsLine('b')).toBe('with borders')
     expect(hintsLine('l')).toBe('with labels')
     expect(hintsLine('bl')).toBe('with borders and labels')
+  })
+})
+
+describe('plural', () => {
+  test('spells misses and skips correctly', () => {
+    expect(plural(1, 'miss', 'misses')).toBe('1 miss')
+    expect(plural(0, 'miss', 'misses')).toBe('0 misses')
+    expect(plural(2, 'miss', 'misses')).toBe('2 misses')
+    expect(plural(2, 'skip', 'skips')).toBe('2 skips')
   })
 })

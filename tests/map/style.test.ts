@@ -32,6 +32,11 @@ describe('buildStyle', () => {
     expect(l.paint?.['fill-opacity']).toBeGreaterThan(0)
   })
 
+  it('draws wrong guesses under found places, so a later correct find shows green', () => {
+    const ids = style.layers.map((l) => l.id)
+    expect(ids.indexOf('wrong')).toBeLessThan(ids.indexOf('found-fill'))
+  })
+
   it('uses the globe projection', () => {
     expect(style.projection?.type).toBe('globe')
   })
@@ -53,7 +58,7 @@ describe('buildStyle', () => {
 
   it('orders layers as specified and starts found/reveal empty', () => {
     expect(style.layers.map((l) => l.id)).toEqual([
-      'background', 'satellite', 'hit-area', 'hint-borders', 'found-fill', 'found', 'wrong-fill', 'wrong', 'reveal', 'guesses', 'hint-labels',
+      'background', 'satellite', 'hit-area', 'hint-borders', 'wrong-fill', 'wrong', 'found-fill', 'found', 'reveal', 'guesses', 'hint-labels',
     ])
     const empty = ['in', ['to-string', ['get', source.idField]], ['literal', []]]
     expect(layer('found-fill')).toMatchObject({ filter: empty })
