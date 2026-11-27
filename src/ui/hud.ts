@@ -30,8 +30,10 @@ export function createHud(
 
   const target = document.createElement('div')
   target.className = 'wz-target'
+  // Timing lives in its own bottom-center box.
   const stats = document.createElement('div')
   stats.className = 'wz-stats'
+  stats.hidden = true
   const progress = document.createElement('span')
   const time = document.createElement('span')
   const penalty = document.createElement('span')
@@ -43,6 +45,7 @@ export function createHud(
 
   const skip = document.createElement('button')
   skip.type = 'button'
+  skip.className = 'wz-skip'
   skip.setAttribute('aria-label', 'Skip')
   const skipText = document.createElement('span')
   skipText.className = 'wz-skip-text'
@@ -62,7 +65,7 @@ export function createHud(
   menuButton.className = 'wz-menu-btn'
   menuButton.setAttribute('aria-label', 'Menu')
   menuButton.textContent = '☰'
-  root.append(target, stats, row, menuButton)
+  root.append(target, row, menuButton)
 
   const guess = document.createElement('button')
   guess.type = 'button'
@@ -71,7 +74,7 @@ export function createHud(
   guess.hidden = true
   guess.addEventListener('click', handlers.onGuessHere)
 
-  parent.append(root, guess)
+  parent.append(root, stats, guess)
 
   return {
     menuButton,
@@ -81,13 +84,17 @@ export function createHud(
       time.textContent = mmss(m.seconds)
       penalty.textContent = m.penalty > 0 ? `(+${m.penalty}s)` : ''
       skip.disabled = m.skipDisabled
+      stats.hidden = root.hidden || m.targetName === null // the results card shows the final time
       guess.hidden = !m.showGuess
       checking.textContent = m.checking ? 'Checking…' : ''
       document.body.classList.toggle('wz-is-checking', m.checking)
     },
     show(visible) {
       root.hidden = !visible
-      if (!visible) guess.hidden = true
+      if (!visible) {
+        guess.hidden = true
+        stats.hidden = true
+      }
     },
   }
 }

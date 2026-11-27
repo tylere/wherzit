@@ -12,8 +12,9 @@ export function createHintControl(onHint: (hint: Hint, on: boolean) => void): IC
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'wz-btn'
-    button.title = title
-    button.setAttribute('aria-label', title)
+    const tip = `${title}: no time penalty (noted on your score)`
+    button.title = tip
+    button.setAttribute('aria-label', tip)
     button.setAttribute('aria-pressed', 'false')
     if (hint === 'b') button.innerHTML = BORDERS_ICON
     else button.textContent = 'Aa'

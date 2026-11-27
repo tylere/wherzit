@@ -2,6 +2,7 @@ import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { PMTiles, Protocol } from 'pmtiles'
 import type { Source } from '../config/sources'
+import { collapseAttribution } from './attribution'
 import { buildStyle } from './style'
 import { configureMaplibreWorker } from './worker'
 
@@ -79,6 +80,8 @@ export async function createMap(
   // Compact attribution (built from each source's `attribution`), in the top-right control column so it
   // never collides with the bottom-right results card, Guess-here button or toasts.
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right')
+  const attrib = map.getContainer().querySelector('.maplibregl-ctrl-attrib')
+  if (attrib) collapseAttribution(map, attrib)
 
   await new Promise<void>((resolve) => map.once('load', () => resolve()))
   map.setTerrain({ source: 'terrain-dem', exaggeration })
