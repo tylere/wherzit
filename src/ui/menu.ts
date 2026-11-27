@@ -1,7 +1,8 @@
 import { QUIZZES } from '../config/quizzes'
 
 export interface Menu {
-  showMenu(): void
+  showMenu(notice?: string): void
+  showChallenge(title: string, onPlay: () => void): void
   showLoading(): void
   showError(message: string, onRetry: () => void): void
   hide(): void
@@ -42,11 +43,14 @@ export function createMenu(parent: HTMLElement, onPick: (quizId: string) => void
   }
 
   const menu: Menu = {
-    showMenu() {
+    showMenu(notice) {
       const list = document.createElement('div')
       list.className = 'wz-quizzes'
       for (const q of QUIZZES) list.append(button(q.title, () => onPick(q.id)))
-      card(heading('wherzit'), para('Find places on the globe. Pick a quiz.'), list)
+      card(heading('wherzit'), para(notice ?? 'Find places on the globe. Pick a quiz.'), list)
+    },
+    showChallenge(title, onPlay) {
+      card(heading('wherzit'), para('A friend shared this quiz with you.'), button(`Play ${title}`, onPlay), button('Pick another', () => menu.showMenu(), 'secondary'))
     },
     showLoading() {
       card(para('Loading…', 'wz-loading'))

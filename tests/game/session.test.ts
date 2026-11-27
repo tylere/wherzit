@@ -101,3 +101,15 @@ describe('session', () => {
     expect(r.session).toBe(s)
   })
 })
+
+describe('setHint after finish', () => {
+
+  test('a hint switched on after the run finished is not recorded', () => {
+
+    const finished = { ...start(), finishedAt: 5000 }
+
+    expect(setHint(finished, 'b', true).hints.has('b')).toBe(false)
+
+  })
+
+})

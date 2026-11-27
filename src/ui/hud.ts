@@ -16,6 +16,10 @@ export interface Hud {
   /** Clear hint toggles back to off (new run). */
   reset(): void
   show(visible: boolean): void
+  /** The Borders/Labels toggles, so the layout can relocate them (small screens). */
+  hintsEl: HTMLElement
+  /** The small-screen menu button (hidden by CSS on wide screens). */
+  menuButton: HTMLButtonElement
 }
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -40,7 +44,15 @@ export function createHud(
 
   const skip = document.createElement('button')
   skip.type = 'button'
-  skip.textContent = 'Skip'
+  skip.setAttribute('aria-label', 'Skip')
+  const skipText = document.createElement('span')
+  skipText.className = 'wz-skip-text'
+  skipText.textContent = 'Skip'
+  const skipIcon = document.createElement('span')
+  skipIcon.className = 'wz-skip-icon'
+  skipIcon.setAttribute('aria-hidden', 'true')
+  skipIcon.textContent = '⏭'
+  skip.append(skipText, skipIcon)
   skip.addEventListener('click', handlers.onSkip)
 
   const hints = document.createElement('div')
@@ -59,7 +71,12 @@ export function createHud(
   const row = document.createElement('div')
   row.className = 'wz-row'
   row.append(skip, hints)
-  root.append(target, stats, row)
+  const menuButton = document.createElement('button')
+  menuButton.type = 'button'
+  menuButton.className = 'wz-menu-btn'
+  menuButton.setAttribute('aria-label', 'Menu')
+  menuButton.textContent = '☰'
+  root.append(target, stats, row, menuButton)
 
   const guess = document.createElement('button')
   guess.type = 'button'
@@ -71,6 +88,8 @@ export function createHud(
   parent.append(root, guess)
 
   return {
+    hintsEl: hints,
+    menuButton,
     render(m) {
       target.textContent = m.targetName === null ? 'Finished' : `Find: ${m.targetName}`
       progress.textContent = `${Math.min(m.index + 1, m.total)} / ${m.total}`

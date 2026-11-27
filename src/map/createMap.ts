@@ -22,12 +22,12 @@ box-sizing:border-box;background:#fff;color:#333;border-radius:4px;box-shadow:0 
 let protocolRegistered = false
 
 // A button that toggles an optional popover; closes on outside click.
-function popoverControl(title: string, label: string, fill: (panel: HTMLElement) => void, onToggle?: () => void) {
+function popoverControl(title: string, label: string, fill: (panel: HTMLElement) => void, onToggle?: () => void, extraClass = '') {
   let container: HTMLElement
   return {
     onAdd() {
       container = document.createElement('div')
-      container.className = 'maplibregl-ctrl maplibregl-ctrl-group'
+      container.className = `maplibregl-ctrl maplibregl-ctrl-group ${extraClass}`.trim()
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'wz-btn'
@@ -79,7 +79,7 @@ export async function createMap(container: HTMLElement, source: Source): Promise
     popoverControl('Toggle terrain', '▲', () => {}, () => {
       terrainOn = !terrainOn
       map.setTerrain(terrainOn ? { source: 'terrain-dem', exaggeration } : null)
-    }),
+    }, 'wz-terrain'),
   )
   map.addControl(
     popoverControl('Attribution', 'i', (panel) => {

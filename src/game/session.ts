@@ -79,7 +79,7 @@ export function skipTarget(s: Session, now: number): { session: Session; skipped
 }
 
 export function setHint(s: Session, hint: Hint, on: boolean): Session {
-  if (!on || s.hints.has(hint)) return s
+  if (!on || s.finishedAt !== null || s.hints.has(hint)) return s
   return { ...s, hints: new Set(s.hints).add(hint) }
 }
 

@@ -16,16 +16,20 @@ import {
   setHint,
   skipTarget,
   startSession,
+  toResult,
   type Session,
 } from './game/session'
-import { encodeHash } from './game/urlState'
+import { decodeHash, encodeHash } from './game/urlState'
 import { checkGuess } from './geo/hitTest'
 import { createGestureTracker } from './input/gesture'
 import { initialInput, onCheckDone, onConfirm, onTap, type InputAction, type InputState } from './input/guessInput'
 import { createMap } from './map/createMap'
 import { flashReveal, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
 import { createHud } from './ui/hud'
+import { createHoodPanel } from './ui/hoodPanel'
 import { createMenu } from './ui/menu'
+import { createResults, shareLink } from './ui/results'
+import { createSheet } from './ui/sheet'
 import { showToast } from './ui/toast'
 
 const source = SOURCES['fieldmaps-adm0']!
@@ -49,11 +53,28 @@ const hud = createHud(ui, {
   onGuessHere: () => handleAction(applyInput(onConfirm(input))),
   onHint(hint, on) {
     setHintLayer(map, hint, on)
-    if (session) session = setHint(session, hint, on)
+    if (session && session.finishedAt === null) session = setHint(session, hint, on)
   },
 })
 
 const menu = createMenu(ui, (quizId) => void startQuiz(quizId, newSeed()))
+
+const clearHash = () => history.replaceState(null, '', location.pathname + location.search)
+
+const results = createResults(ui, {
+  onPlay: (quizId, seed) => void startQuiz(quizId, seed),
+  onMenu() {
+    results.hide()
+    clearHash()
+    menu.showMenu()
+  },
+  onShare(r) {
+    history.replaceState(null, '', encodeHash(r))
+    void shareLink(location.href, `wherzit: ${getQuiz(r.quiz)?.title ?? r.quiz}`)
+  },
+})
+
+createSheet(ui, { menuButton: hud.menuButton, hints: hud.hintsEl, hood: createHoodPanel(log, source.selectionNote) })
 
 function renderHud(): void {
   if (!session) return
@@ -131,14 +152,15 @@ function skip(): void {
   renderHud()
 }
 
-// Seam for Task 10 (results card + share).
-function onFinish(_s: Session): void {
+function onFinish(s: Session): void {
   clearInterval(timer)
   renderHud()
+  results.show(toResult(s))
 }
 
 async function startQuiz(quizId: string, seed: string): Promise<void> {
   const q = getQuiz(quizId)!
+  results.hide()
   menu.showLoading()
   const retry = () => void startQuiz(quizId, seed)
   let rows: Record<string, unknown>[]
@@ -212,4 +234,16 @@ map.on('zoom', () => {
   renderHud()
 })
 
-menu.showMenu()
+// Startup routing from the URL hash.
+const route = decodeHash(location.hash)
+if (route.kind === 'challenge') {
+  menu.showChallenge(getQuiz(route.quiz)!.title, () => void startQuiz(route.quiz, route.seed))
+} else if (route.kind === 'result') {
+  menu.hide()
+  results.show(route)
+} else if (route.kind === 'invalid') {
+  clearHash()
+  menu.showMenu("That link didn't work, so pick a quiz to play.")
+} else {
+  menu.showMenu()
+}
