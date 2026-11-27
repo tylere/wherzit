@@ -38,7 +38,7 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
   background: #1b6ef3; color: #fff; cursor: pointer; }
 .wz-results button.secondary, .wz-sheet button.wz-sheet-close { background: #e4e6ea; color: #222; }
 
-.wz-results { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+.wz-results { position: fixed; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 8; width: min(360px, calc(100vw - 32px)); box-sizing: border-box; background: #fff; color: #222;
   border-radius: 8px; padding: 16px 20px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
 .wz-results[hidden] { display: none; }
@@ -66,9 +66,10 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
 .wz-sheet .wz-hood { position: static; max-width: none; box-shadow: none; padding: 0; background: none; font-size: 14px; }
 .wz-sheet .wz-hints { font-size: 16px; }
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .wz-terrain { display: none; }
-  .wz-hud { right: calc(8px + env(safe-area-inset-right)); max-width: none; display: flex; align-items: center; gap: 8px;
+  /* keep clear of MapLibre's top-right control column (zoom, compass, attribution): 10px margin + 29px wide */
+  .wz-hud { right: calc(56px + env(safe-area-inset-right)); max-width: none; display: flex; align-items: center; gap: 8px;
     padding: 6px 8px; }
   .wz-target { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wz-stats { margin: 0; gap: 6px; font-size: 13px; white-space: nowrap; }
@@ -78,9 +79,9 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
   .wz-skip-icon, .wz-menu-btn { display: inline; }
   .wz-hood { position: static; }
   .wz-toast { top: auto; bottom: calc(24px + 56px + 12px + env(safe-area-inset-bottom)); }
-  .wz-results { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .wz-results { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(8px + env(safe-area-inset-bottom)); }
 }
 
-@media (min-width: 601px) {
+@media (min-width: 901px) {
   .wz-sheet { display: none; }
 }

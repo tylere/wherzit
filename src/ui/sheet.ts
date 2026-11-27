@@ -1,4 +1,4 @@
-const SMALL = '(max-width: 600px)'
+const SMALL = '(max-width: 900px)'
 
 /**
  * Small screens: hint toggles, terrain toggle and the Under-the-hood panel live in a
