@@ -29,6 +29,7 @@ import { createHintControl } from './map/hintControl'
 import { flashFound, flashReveal, flashWrong, setFound, setGuessMarkers, setHintLayer } from './map/overlays'
 import { pointFromGeometry, showSkipped, type LngLat } from './map/skipView'
 import { createHud } from './ui/hud'
+import { createAboutPanel } from './ui/aboutPanel'
 import { createHoodPanel } from './ui/hoodPanel'
 import { createMenu } from './ui/menu'
 import { createResults, shareLink } from './ui/results'
@@ -87,7 +88,10 @@ const results = createResults(ui, {
   },
 })
 
-createSheet(ui, { menuButton: hud.menuButton, hood: createHoodPanel(log, source.selectionNote) })
+createSheet(ui, {
+  menuButton: hud.menuButton,
+  panels: [createHoodPanel(log, source.selectionNote), createAboutPanel(source)],
+})
 
 function renderHud(): void {
   if (!session) return
