@@ -148,8 +148,10 @@ async function runGuess(lng: number, lat: number): Promise<void> {
     session = applied.session
     const { outcome } = applied
     if (!outcome) return
-    if (outcome.kind === 'correct') found = [...found, target!.id]
-    else if (outcome.kind === 'wrong')
+    if (outcome.kind === 'correct') {
+      found = [...found, target!.id]
+      showToast(`Correct — ${target!.name}!`)
+    } else if (outcome.kind === 'wrong')
       showToast(`That's ${outcome.hitName}, not ${outcome.targetName}. +${PENALTIES[1].miss}s`)
     else showToast(`That's open water. +${PENALTIES[1].miss}s`)
     setFound(map, found)

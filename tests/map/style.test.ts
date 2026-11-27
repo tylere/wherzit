@@ -25,6 +25,13 @@ describe('buildStyle', () => {
     expect(l.paint?.['fill-opacity']).toBe(0)
   })
 
+  it('fills found places, so a correct guess shows even when zoomed in past the borders', () => {
+    const l = layer('found-fill') as { type: string; source: string; paint?: Record<string, unknown> }
+    expect(l.type).toBe('fill')
+    expect(l.source).toBe('quiz')
+    expect(l.paint?.['fill-opacity']).toBeGreaterThan(0)
+  })
+
   it('uses the globe projection', () => {
     expect(style.projection?.type).toBe('globe')
   })
@@ -46,9 +53,10 @@ describe('buildStyle', () => {
 
   it('orders layers as specified and starts found/reveal empty', () => {
     expect(style.layers.map((l) => l.id)).toEqual([
-      'background', 'satellite', 'hit-area', 'hint-borders', 'found', 'reveal', 'guesses', 'hint-labels',
+      'background', 'satellite', 'hit-area', 'hint-borders', 'found-fill', 'found', 'reveal', 'guesses', 'hint-labels',
     ])
     const empty = ['in', ['to-string', ['get', source.idField]], ['literal', []]]
+    expect(layer('found-fill')).toMatchObject({ filter: empty })
     expect(layer('found')).toMatchObject({ filter: empty })
     expect(layer('reveal')).toMatchObject({ filter: empty })
   })

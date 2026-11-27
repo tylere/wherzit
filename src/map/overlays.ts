@@ -12,6 +12,7 @@ export function setHintLayer(map: MlMap, hint: 'b' | 'l', on: boolean): void {
 }
 
 export function setFound(map: MlMap, ids: string[]): void {
+  map.setFilter('found-fill', filterFor(ids))
   map.setFilter('found', filterFor(ids))
 }
 

@@ -12,10 +12,12 @@ function fakeMap() {
 }
 
 describe('setFound', () => {
-  it('sets the found filter with the ids', () => {
+  it('sets the found fill and outline filters with the ids', () => {
     const { map, setFilter } = fakeMap()
     setFound(map, ['a', 'b'])
-    expect(setFilter).toHaveBeenCalledExactlyOnceWith('found', filterOf(['a', 'b']))
+    expect(setFilter).toHaveBeenCalledTimes(2)
+    expect(setFilter).toHaveBeenCalledWith('found-fill', filterOf(['a', 'b']))
+    expect(setFilter).toHaveBeenCalledWith('found', filterOf(['a', 'b']))
   })
 })
 

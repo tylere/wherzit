@@ -54,6 +54,15 @@ export function buildStyle(source: Source): StyleSpecification {
         layout: { visibility: 'none' },
         paint: { 'line-color': '#ffffff', 'line-width': 1.2, 'line-opacity': 0.85 },
       },
+      // Filled, so a found place still shows when zoomed in past its borders.
+      {
+        id: 'found-fill',
+        type: 'fill',
+        source: 'quiz',
+        'source-layer': source.tileLayer,
+        filter: filter(),
+        paint: { 'fill-color': '#3ddc84', 'fill-opacity': 0.35 },
+      },
       {
         id: 'found',
         type: 'line',
