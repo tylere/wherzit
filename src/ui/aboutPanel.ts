@@ -9,7 +9,7 @@ export function createAboutPanel(source: Source): HTMLElement {
   // Static copy; the only interpolated values come from the app's own source config.
   root.innerHTML = `
     <summary>About</summary>
-    <p>wherzit is static files only: every dataset is read straight from cloud storage in your browser
+    <p><a href="https://github.com/tylere/wherzit" target="_blank" rel="noopener">Wherzit?</a> is static files only: every dataset is read straight from cloud storage in your browser
       with HTTP range requests (no server, no database). See "Under the hood" for the live reads.</p>
     <h3>Datasets</h3>
     <ul>
