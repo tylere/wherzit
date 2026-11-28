@@ -48,16 +48,16 @@ export function createMenu(parent: HTMLElement, onPick: (quizId: string) => void
       const list = document.createElement('div')
       list.className = 'wz-quizzes'
       for (const q of QUIZZES) list.append(button(q.title, () => onPick(q.id)))
-      card(heading('wherzit'), para(notice ?? 'Find places on the globe. Pick a quiz.'), list)
+      card(heading('Wherzit?'), para(notice ?? 'Find places on the globe. Turn on borders and labels if you have to. Pick a quiz.'), list)
     },
     showChallenge(title, onPlay) {
-      card(heading('wherzit'), para('A friend shared this quiz with you.'), button(`Play ${title}`, onPlay), button('Pick another', () => menu.showMenu(), 'secondary'))
+      card(heading('Wherzit?'), para('A friend shared this quiz with you.'), button(`Play ${title}`, onPlay), button('Pick another', () => menu.showMenu(), 'secondary'))
     },
     showLoading(message = 'Loading…') {
       card(para(message, 'wz-loading'))
     },
     showFatal(message) {
-      card(heading('wherzit'), para(message))
+      card(heading('Wherzit?'), para(message))
     },
     showError(message, onRetry) {
       card(

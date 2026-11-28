@@ -7,8 +7,8 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; backgr
 .wz-overlay[hidden] { display: none; }
 .wz-card { background: #fff; color: #222; border-radius: 8px; padding: 20px 24px; max-width: 360px; width: 100%;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
-.wz-card h1 { margin: 0 0 8px; font-size: 22px; }
-.wz-card p { margin: 0 0 12px; }
+.wz-card h1 { margin: 0 0 8px; font-size: 22px; text-align: center; }
+.wz-card p { margin: 0 0 12px; text-align: center; }
 .wz-quizzes { display: flex; flex-direction: column; gap: 8px; }
 .wz-card button, .wz-hud button, .wz-guess { font: inherit; padding: 10px 14px; border: 0; border-radius: 6px;
   background: #1b6ef3; color: #fff; cursor: pointer; }
